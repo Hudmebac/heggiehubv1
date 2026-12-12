@@ -3,12 +3,180 @@
 import { useEffect, useRef } from 'react';
 import { officeRooms } from '@/data/projects';
 
-const ROOM_W = 156;
-const ROOM_H = 96;
-const LEFT_COLS = [30, 196, 362];
-const RIGHT_COLS = [574, 740, 906];
-const ROWS = [30, 174, 318, 462];
-const CENTRE_X = 546;
+const PLAN = { left: 20, right: 1180, top: 20, bottom: 980 };
+
+type Side = 'n' | 's' | 'e' | 'w';
+
+type Wing = {
+  id: string;
+  label: string;
+  accent: string;
+  titles: string[];
+};
+
+// Departments, each in its own wing. Every title is one room on the plan.
+const WINGS: Wing[] = [
+  {
+    id: 'energy',
+    label: 'ENERGY & RESEARCH',
+    accent: '#5ad1ff',
+    titles: [
+      'Helios UK',
+      'Helios Energy Intelligence',
+      'Helios REA (The Teardown Room)',
+      'Helios Control',
+      'HelioHeggie',
+      'HelioHeggie-manual',
+    ],
+  },
+  {
+    id: 'games',
+    label: 'GAMES',
+    accent: '#ffc857',
+    titles: [
+      'HEGGIE:Space Game',
+      'Helios Elements',
+      'Down, Down, Down',
+      'Zany Arcade Company',
+      'ZoomZac',
+      'HegArt',
+      'Zenzac',
+    ],
+  },
+  {
+    id: 'product',
+    label: 'PRODUCT',
+    accent: '#c79bff',
+    titles: ['HegGeo', 'Heggles', 'HeggieHubV1', 'Story Skyzer', 'Air Fry Tool'],
+  },
+  {
+    id: 'studio',
+    label: 'STUDIO',
+    accent: '#8ee36b',
+    titles: ['Airfryer Temp (First Try)', 'Emberglow', 'Spring Health Hub', 'Daily Stand Up Quote'],
+  },
+];
+
+type Room = {
+  title: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  door: Side;
+  window: Side;
+  accent: string;
+};
+
+const WING_BY_TITLE = new Map<string, Wing>();
+for (const wing of WINGS) for (const title of wing.titles) WING_BY_TITLE.set(title, wing);
+
+const byTitle = new Map(officeRooms.map((project) => [project.title, project]));
+const projectName = (title: string) => title.split(' (')[0];
+const ROOM_LABEL = (title: string) => byTitle.get(title)?.room || projectName(title);
+
+const short = (value: string, max: number) =>
+  value.length > max ? `${value.slice(0, max - 1).trimEnd()}…` : value;
+
+function buildRooms(): Room[] {
+  const rooms: Room[] = [];
+  const { left, right, top, bottom } = PLAN;
+
+  // North wing: energy, six rooms with windows on the outer wall.
+  const north = WINGS[0].titles;
+  const northW = (right - left) / north.length;
+  north.forEach((title, i) => {
+    rooms.push({
+      title,
+      x: left + i * northW,
+      y: top,
+      w: northW,
+      h: 230,
+      door: 's',
+      window: 'n',
+      accent: WINGS[0].accent,
+    });
+  });
+
+  // South wing: games, with an entrance lobby in the middle of the run.
+  const lobby = { x: 580, w: 140 };
+  const south = WINGS[1].titles;
+  const southLeft = south.slice(0, 4);
+  const southRight = south.slice(4);
+  const leftW = (lobby.x - left) / southLeft.length;
+  southLeft.forEach((title, i) => {
+    rooms.push({
+      title,
+      x: left + i * leftW,
+      y: 750,
+      w: leftW,
+      h: 230,
+      door: 'n',
+      window: 's',
+      accent: WINGS[1].accent,
+    });
+  });
+  const rightW = (right - (lobby.x + lobby.w)) / southRight.length;
+  southRight.forEach((title, i) => {
+    rooms.push({
+      title,
+      x: lobby.x + lobby.w + i * rightW,
+      y: 750,
+      w: rightW,
+      h: 230,
+      door: 'n',
+      window: 's',
+      accent: WINGS[1].accent,
+    });
+  });
+
+  // West wing: product, five rooms with windows on the outer wall.
+  const west = WINGS[2].titles;
+  const westH = 400 / west.length;
+  west.forEach((title, i) => {
+    rooms.push({
+      title,
+      x: left,
+      y: 300 + i * westH,
+      w: 290,
+      h: westH,
+      door: 'e',
+      window: 'w',
+      accent: WINGS[2].accent,
+    });
+  });
+
+  // East wing: studio, four rooms with windows on the outer wall.
+  const east = WINGS[3].titles;
+  const eastH = 400 / east.length;
+  east.forEach((title, i) => {
+    rooms.push({
+      title,
+      x: 890,
+      y: 300 + i * eastH,
+      w: 290,
+      h: eastH,
+      door: 'w',
+      window: 'e',
+      accent: WINGS[3].accent,
+    });
+  });
+
+  return rooms;
+}
+
+const ROOMS = buildRooms();
+const LOBBY = { x: 580, w: 140 };
+const CORE = { x: 330, y: 300, w: 520, h: 400 };
+
+const FACILITIES = [
+  { x: 330, y: 300, w: 173, h: 200, label: 'STAIRS', kind: 'stairs' },
+  { x: 503, y: 300, w: 174, h: 200, label: 'LIFTS', kind: 'lifts' },
+  { x: 677, y: 300, w: 173, h: 200, label: 'TEA POINT', kind: 'tea' },
+  { x: 330, y: 500, w: 173, h: 200, label: 'WC', kind: 'wc' },
+  { x: 503, y: 500, w: 174, h: 200, label: 'PLANT', kind: 'plant' },
+  { x: 677, y: 500, w: 173, h: 200, label: 'STORE', kind: 'store' },
+];
 
 type Route = {
   points: [number, number][];
@@ -20,47 +188,42 @@ type Route = {
 const ROUTES: Route[] = [
   {
     points: [
-      [40, 150],
-      [1070, 150],
+      [50, 275],
+      [1150, 275],
     ],
-    speed: 62,
+    speed: 58,
     offset: 0,
     palette: { shirt: '#ffc857', skin: '#f3c9a2', hair: '#2b1b12', trousers: '#2f5d8a' },
   },
   {
     points: [
-      [CENTRE_X, 60],
-      [CENTRE_X, 610],
-      [1050, 610],
+      [310, 275],
+      [310, 725],
+      [1150, 725],
     ],
-    speed: 48,
-    offset: 210,
+    speed: 46,
+    offset: 180,
     palette: { shirt: '#ef476f', skin: '#e8b48c', hair: '#3a2418', trousers: '#20364f' },
   },
   {
     points: [
-      [1070, 294],
-      [40, 294],
+      [1150, 725],
+      [50, 725],
     ],
-    speed: 54,
-    offset: 120,
+    speed: 52,
+    offset: 90,
     palette: { shirt: '#4fd1ff', skin: '#f3c9a2', hair: '#1d2b36', trousers: '#4b3f72' },
   },
   {
     points: [
-      [40, 438],
-      [1070, 438],
-      [1070, 300],
+      [870, 725],
+      [870, 275],
     ],
-    speed: 44,
-    offset: 330,
+    speed: 42,
+    offset: 300,
     palette: { shirt: '#8ee36b', skin: '#d9a273', hair: '#241a12', trousers: '#33475b' },
   },
 ];
-
-type Slot = { x: number; y: number };
-
-const SLOTS: Slot[] = ROWS.flatMap((y) => [...LEFT_COLS, ...RIGHT_COLS].map((x) => ({ x, y })));
 
 function Sprite({ palette }: { palette: Route['palette'] }) {
   return (
@@ -72,6 +235,95 @@ function Sprite({ palette }: { palette: Route['palette'] }) {
       <rect x={4} y={-10} width={2} height={5} fill={palette.shirt} />
       <rect x={-3} y={-3} width={2} height={3} fill={palette.trousers} />
       <rect x={1} y={-3} width={2} height={3} fill={palette.trousers} />
+    </g>
+  );
+}
+
+function Door({ room }: { room: Room }) {
+  const { x, y, w, h, door, accent } = room;
+  const gap = 34;
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const hinge = gap / 2;
+
+  if (door === 's' || door === 'n') {
+    const wy = door === 's' ? y + h : y;
+    const lift = door === 's' ? -gap : gap;
+    return (
+      <g>
+        <line x1={cx - hinge} y1={wy} x2={cx + hinge} y2={wy} stroke="#081827" strokeWidth={6} />
+        <line
+          x1={cx - hinge}
+          y1={wy}
+          x2={cx - hinge}
+          y2={wy + lift}
+          stroke={accent}
+          strokeWidth={1.6}
+          strokeOpacity={0.85}
+        />
+        <path
+          d={`M ${cx - hinge} ${wy + lift} A ${gap} ${gap} 0 0 ${door === 's' ? 1 : 0} ${cx + hinge} ${wy}`}
+          fill="none"
+          stroke={accent}
+          strokeWidth={1}
+          strokeOpacity={0.4}
+          strokeDasharray="3 3"
+        />
+      </g>
+    );
+  }
+
+  const wx = door === 'e' ? x + w : x;
+  const shift = door === 'e' ? -gap : gap;
+  return (
+    <g>
+      <line x1={wx} y1={cy - hinge} x2={wx} y2={cy + hinge} stroke="#081827" strokeWidth={6} />
+      <line
+        x1={wx}
+        y1={cy - hinge}
+        x2={wx + shift}
+        y2={cy - hinge}
+        stroke={accent}
+        strokeWidth={1.6}
+        strokeOpacity={0.85}
+      />
+      <path
+        d={`M ${wx + shift} ${cy - hinge} A ${gap} ${gap} 0 0 ${door === 'e' ? 1 : 0} ${wx} ${cy + hinge}`}
+        fill="none"
+        stroke={accent}
+        strokeWidth={1}
+        strokeOpacity={0.4}
+        strokeDasharray="3 3"
+      />
+    </g>
+  );
+}
+
+function Window({ room }: { room: Room }) {
+  const { x, y, w, h, window } = room;
+  const span = Math.min(w * 0.6, 96);
+  if (window === 'n' || window === 's') {
+    const wy = window === 'n' ? y : y + h;
+    const cx = x + w / 2;
+    return (
+      <g stroke="#b7ecff" strokeWidth={1.4} strokeOpacity={0.85}>
+        <line x1={cx - span / 2} y1={wy} x2={cx + span / 2} y2={wy} stroke="#081827" strokeWidth={6} />
+        <line x1={cx - span / 2} y1={wy - 2} x2={cx + span / 2} y2={wy - 2} />
+        <line x1={cx - span / 2} y1={wy + 2} x2={cx + span / 2} y2={wy + 2} />
+        <line x1={cx - span / 2} y1={wy - 4} x2={cx - span / 2} y2={wy + 4} />
+        <line x1={cx + span / 2} y1={wy - 4} x2={cx + span / 2} y2={wy + 4} />
+      </g>
+    );
+  }
+  const wx = window === 'w' ? x : x + w;
+  const cy = y + h / 2;
+  return (
+    <g stroke="#b7ecff" strokeWidth={1.4} strokeOpacity={0.85}>
+      <line x1={wx} y1={cy - span / 2} x2={wx} y2={cy + span / 2} stroke="#081827" strokeWidth={6} />
+      <line x1={wx - 2} y1={cy - span / 2} x2={wx - 2} y2={cy + span / 2} />
+      <line x1={wx + 2} y1={cy - span / 2} x2={wx + 2} y2={cy + span / 2} />
+      <line x1={wx - 4} y1={cy - span / 2} x2={wx + 4} y2={cy - span / 2} />
+      <line x1={wx - 4} y1={cy + span / 2} x2={wx + 4} y2={cy + span / 2} />
     </g>
   );
 }
@@ -142,25 +394,22 @@ export function OfficeBlueprint() {
     return () => cancelAnimationFrame(frame);
   }, []);
 
-  const rooms: (typeof officeRooms[number] | null)[] = [...officeRooms];
-  while (rooms.length < SLOTS.length) rooms.push(null);
-
   return (
     <section id="office" className="scroll-mt-20 border-b bg-muted/30 section-padding">
       <div className="container mx-auto">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl">The office</h2>
           <p className="mt-3 text-muted-foreground">
-            Every room is one of my projects. The little people walk the corridors between them.
-            Click a room to open that project.
+            Four departments on one floor. Each room is one project, with a door onto the corridor
+            and windows where the room meets an outside wall. Click a room to open that project.
           </p>
         </div>
 
         <div className="mt-8 overflow-x-auto rounded-lg border bg-[#081827] p-2 shadow-inner">
           <svg
-            viewBox="0 0 1120 700"
+            viewBox="0 0 1200 1060"
             role="img"
-            aria-label="Floor plan of an office where each room is a project"
+            aria-label="Office floor plan with a room for every project, grouped by department"
             className="mx-auto block h-auto w-full min-w-[900px]"
           >
             <defs>
@@ -169,115 +418,250 @@ export function OfficeBlueprint() {
               </pattern>
             </defs>
 
-            <rect x={0} y={0} width={1120} height={700} fill="#081827" />
-            <rect x={0} y={0} width={1120} height={700} fill="url(#bp-grid)" opacity={0.75} />
+            <rect x={0} y={0} width={1200} height={1060} fill="#081827" />
+            <rect x={0} y={0} width={1200} height={1060} fill="url(#bp-grid)" opacity={0.7} />
 
-            {/* outer wall */}
-            <rect x={10} y={10} width={1100} height={680} fill="none" stroke="#5ad1ff" strokeOpacity={0.75} strokeWidth={3} />
-            <rect x={18} y={18} width={1084} height={664} fill="none" stroke="#5ad1ff" strokeOpacity={0.18} strokeWidth={1} />
+            {/* corridors */}
+            <g fill="#0a2236">
+              <rect x={PLAN.left} y={250} width={PLAN.right - PLAN.left} height={50} />
+              <rect x={PLAN.left} y={700} width={PLAN.right - PLAN.left} height={50} />
+              <rect x={290} y={300} width={40} height={400} />
+              <rect x={850} y={300} width={40} height={400} />
+              <rect x={LOBBY.x} y={750} width={LOBBY.w} height={230} />
+            </g>
+            <g stroke="#2c6a8f" strokeOpacity={0.5} strokeWidth={1.5} strokeDasharray="8 8">
+              <line x1={PLAN.left} y1={275} x2={PLAN.right} y2={275} />
+              <line x1={PLAN.left} y1={725} x2={PLAN.right} y2={725} />
+              <line x1={310} y1={300} x2={310} y2={700} />
+              <line x1={870} y1={300} x2={870} y2={700} />
+            </g>
 
-            {/* corridor guide lines */}
-            {[150, 294, 438, 610].map((y) => (
-              <line
-                key={y}
-                x1={26}
-                y1={y}
-                x2={1094}
-                y2={y}
-                stroke="#2c6a8f"
-                strokeOpacity={0.45}
-                strokeWidth={1.5}
-                strokeDasharray="8 8"
-              />
-            ))}
-            <line
-              x1={CENTRE_X}
-              y1={54}
-              x2={CENTRE_X}
-              y2={646}
-              stroke="#2c6a8f"
-              strokeOpacity={0.45}
+            {/* core: stairs, lifts and services */}
+            <rect
+              x={CORE.x}
+              y={CORE.y}
+              width={CORE.w}
+              height={CORE.h}
+              fill="#0b1f31"
+              stroke="#5ad1ff"
+              strokeOpacity={0.3}
               strokeWidth={1.5}
-              strokeDasharray="8 8"
+            />
+            {FACILITIES.map((facility) => (
+              <g key={facility.label}>
+                <rect
+                  x={facility.x}
+                  y={facility.y}
+                  width={facility.w}
+                  height={facility.h}
+                  fill="#0e2739"
+                  stroke="#3b7f9f"
+                  strokeOpacity={0.45}
+                  strokeWidth={1}
+                />
+                <text
+                  x={facility.x + facility.w / 2}
+                  y={facility.y + facility.h / 2 + 4}
+                  textAnchor="middle"
+                  fill="#6ea9c9"
+                  fontSize={10}
+                  letterSpacing={1.6}
+                >
+                  {facility.label}
+                </text>
+                {facility.kind === 'stairs'
+                  ? [0, 1, 2, 3, 4].map((i) => (
+                      <line
+                        key={i}
+                        x1={facility.x + 26}
+                        y1={facility.y + 40 + i * 12}
+                        x2={facility.x + facility.w - 26}
+                        y2={facility.y + 40 + i * 12}
+                        stroke="#3b7f9f"
+                        strokeOpacity={0.35}
+                      />
+                    ))
+                  : null}
+                {facility.kind === 'lifts' ? (
+                  <g stroke="#3b7f9f" strokeOpacity={0.45} fill="none">
+                    <rect x={facility.x + 38} y={facility.y + 36} width={40} height={46} />
+                    <rect x={facility.x + 94} y={facility.y + 36} width={40} height={46} />
+                  </g>
+                ) : null}
+                {facility.kind === 'tea' ? (
+                  <rect
+                    x={facility.x + 30}
+                    y={facility.y + 40}
+                    width={facility.w - 60}
+                    height={12}
+                    fill="#3b7f9f"
+                    fillOpacity={0.35}
+                  />
+                ) : null}
+              </g>
+            ))}
+
+            {/* outer walls */}
+            <rect
+              x={PLAN.left}
+              y={PLAN.top}
+              width={PLAN.right - PLAN.left}
+              height={PLAN.bottom - PLAN.top}
+              fill="none"
+              stroke="#5ad1ff"
+              strokeOpacity={0.8}
+              strokeWidth={5}
+            />
+            <rect
+              x={PLAN.left + 8}
+              y={PLAN.top + 8}
+              width={PLAN.right - PLAN.left - 16}
+              height={PLAN.bottom - PLAN.top - 16}
+              fill="none"
+              stroke="#5ad1ff"
+              strokeOpacity={0.15}
+              strokeWidth={1}
             />
 
-            {SLOTS.map((slot, index) => {
-              const project = rooms[index];
-              const { x, y } = slot;
-              const name = project ? project.room || project.title : 'Storage';
-              const sub = project ? project.kind || 'Project' : 'No access';
+            {/* entrance */}
+            <line
+              x1={LOBBY.x + 20}
+              y1={PLAN.bottom}
+              x2={LOBBY.x + LOBBY.w - 20}
+              y2={PLAN.bottom}
+              stroke="#081827"
+              strokeWidth={7}
+            />
+            <path
+              d={`M ${LOBBY.x + 20} ${PLAN.bottom} A 100 100 0 0 1 ${LOBBY.x + LOBBY.w - 20} ${PLAN.bottom}`}
+              fill="none"
+              stroke="#5ad1ff"
+              strokeWidth={1}
+              strokeOpacity={0.45}
+              strokeDasharray="4 4"
+            />
+            <text
+              x={LOBBY.x + LOBBY.w / 2}
+              y={PLAN.bottom - 30}
+              textAnchor="middle"
+              fill="#9fe6ff"
+              fontSize={10}
+              letterSpacing={2}
+            >
+              ENTRANCE
+            </text>
 
-              const room = (
-                <g key={`${x}-${y}`} className="blueprint-room">
+            {/* wing labels in the corridors */}
+            <text x={30} y={266} fill={WINGS[0].accent} fontSize={10} letterSpacing={2.4} opacity={0.9}>
+              {WINGS[0].label} · NORTH WING
+            </text>
+            <text x={30} y={737} fill={WINGS[1].accent} fontSize={10} letterSpacing={2.4} opacity={0.9}>
+              {WINGS[1].label} · SOUTH WING
+            </text>
+            <text
+              x={311}
+              y={696}
+              fill={WINGS[2].accent}
+              fontSize={10}
+              letterSpacing={2.4}
+              opacity={0.9}
+              transform="rotate(-90 311 696)"
+            >
+              {WINGS[2].label} · WEST WING
+            </text>
+            <text
+              x={869}
+              y={304}
+              fill={WINGS[3].accent}
+              fontSize={10}
+              letterSpacing={2.4}
+              opacity={0.9}
+              transform="rotate(90 869 304)"
+            >
+              {WINGS[3].label} · EAST WING
+            </text>
+
+            {ROOMS.map((room) => {
+              const project = byTitle.get(room.title);
+              const name = ROOM_LABEL(room.title);
+              const label = short(projectName(room.title), room.w < 160 ? 17 : 24);
+              const deskY = room.y + room.h - 26;
+              const centreY = room.y + room.h / 2;
+
+              const body = (
+                <g className="blueprint-room">
                   <rect
-                    x={x}
-                    y={y}
-                    width={ROOM_W}
-                    height={ROOM_H}
-                    rx={2}
+                    x={room.x}
+                    y={room.y}
+                    width={room.w}
+                    height={room.h}
                     className="room-fill"
-                    stroke="#5ad1ff"
-                    strokeOpacity={0.6}
-                    strokeWidth={1.5}
+                    stroke={room.accent}
+                    strokeOpacity={0.45}
+                    strokeWidth={1.4}
                   />
-                  {/* window on the top wall */}
-                  <line x1={x + 24} y1={y} x2={x + 64} y2={y} stroke="#081827" strokeWidth={4} />
-                  <line x1={x + 24} y1={y - 2} x2={x + 64} y2={y - 2} stroke="#5ad1ff" strokeOpacity={0.35} strokeWidth={1} />
-                  {/* door on the bottom wall, with a swing */}
-                  <line x1={x + ROOM_W / 2 - 16} y1={y + ROOM_H} x2={x + ROOM_W / 2 + 16} y2={y + ROOM_H} stroke="#081827" strokeWidth={4} />
-                  <path
-                    d={`M ${x + ROOM_W / 2 - 16} ${y + ROOM_H} a 16 16 0 0 1 32 0`}
-                    fill="none"
-                    stroke="#5ad1ff"
-                    strokeOpacity={0.3}
-                    strokeWidth={1}
-                    strokeDasharray="3 3"
+                  <rect
+                    x={room.x + 4}
+                    y={room.door === 's' ? room.y + room.h - 7 : room.y + 4}
+                    width={room.w - 8}
+                    height={3}
+                    fill={room.accent}
+                    fillOpacity={0.55}
                   />
                   <text
-                    x={x + ROOM_W / 2}
-                    y={y + 44}
+                    x={room.x + room.w / 2}
+                    y={centreY - 2}
                     textAnchor="middle"
-                    fill="#d7efff"
+                    fill="#e4f5ff"
                     fontSize={13}
                     fontWeight={600}
-                    letterSpacing={0.5}
+                    letterSpacing={0.4}
                   >
                     {name}
                   </text>
                   <text
-                    x={x + ROOM_W / 2}
-                    y={y + 62}
+                    x={room.x + room.w / 2}
+                    y={centreY + 14}
                     textAnchor="middle"
-                    fill="#6ea9c9"
-                    fontSize={10}
-                    letterSpacing={1.2}
+                    fill="#7fb6d4"
+                    fontSize={9.5}
+                    letterSpacing={0.6}
                   >
-                    {sub.toUpperCase()}
+                    {label.toUpperCase()}
                   </text>
-                  {/* tiny desk */}
-                  <rect x={x + ROOM_W / 2 - 22} y={y + 72} width={44} height={3} fill="#2c6a8f" />
-                  <rect x={x + ROOM_W / 2 - 17} y={y + 75} width={3} height={6} fill="#2c6a8f" />
-                  <rect x={x + ROOM_W / 2 + 14} y={y + 75} width={3} height={6} fill="#2c6a8f" />
+                  {room.h >= 150 ? (
+                    <g stroke="#3b7f9f" strokeOpacity={0.65} fill="none">
+                      {[room.x + 18, room.x + room.w - 52].map((dx) => (
+                        <g key={dx}>
+                          <rect x={dx} y={deskY - 12} width={34} height={12} />
+                          <line x1={dx + 8} y1={deskY} x2={dx + 8} y2={deskY + 6} />
+                          <line x1={dx + 26} y1={deskY} x2={dx + 26} y2={deskY + 6} />
+                        </g>
+                      ))}
+                    </g>
+                  ) : null}
+                  <Door room={room} />
+                  <Window room={room} />
                 </g>
               );
 
-              if (!project || !project.liveUrl) return room;
+              if (!project || !project.liveUrl) return <g key={room.title}>{body}</g>;
 
               return (
                 <a
-                  key={`${x}-${y}`}
+                  key={room.title}
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${project.title}: open the live site`}
                 >
                   <title>{`${project.title} — ${project.tagline || project.description}`}</title>
-                  {room}
+                  {body}
                 </a>
               );
             })}
 
-            {/* walking staff */}
+            {/* walking staff, always in the corridors */}
             {ROUTES.map((route, index) => (
               <g
                 key={index}
@@ -293,9 +677,21 @@ export function OfficeBlueprint() {
 
             {/* title block */}
             <g>
-              <rect x={24} y={636} width={320} height={44} fill="#081827" stroke="#5ad1ff" strokeOpacity={0.5} />
-              <text x={38} y={654} fill="#d7efff" fontSize={11} letterSpacing={1.5}>HEGGIEHUB · FLOOR PLAN 01</text>
-              <text x={38} y={670} fill="#6ea9c9" fontSize={10} letterSpacing={1}>{`${officeRooms.length} ROOMS · 4 STAFF ON SHIFT`}</text>
+              <rect x={24} y={1002} width={1152} height={48} fill="#081827" stroke="#5ad1ff" strokeOpacity={0.5} />
+              <text x={44} y={1022} fill="#d7efff" fontSize={11} letterSpacing={1.8}>
+                HEGGIEHUB · FLOOR PLAN 02
+              </text>
+              <text x={44} y={1039} fill="#6ea9c9" fontSize={10} letterSpacing={1}>
+                {`${officeRooms.length} ROOMS · 4 DEPARTMENTS · 4 STAFF ON SHIFT`}
+              </text>
+              {WINGS.map((wing, i) => (
+                <g key={wing.id} transform={`translate(${560 + i * 150} 0)`}>
+                  <rect x={0} y={1018} width={10} height={10} fill={wing.accent} />
+                  <text x={16} y={1027} fill="#9fc4da" fontSize={9} letterSpacing={1.2}>
+                    {wing.label}
+                  </text>
+                </g>
+              ))}
             </g>
           </svg>
         </div>
