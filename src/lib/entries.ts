@@ -49,24 +49,30 @@ export function seedEntries(): Entry[] {
   return allTheProjects.map(entryFromProject);
 }
 
+// A stored entry can be older than the current shape. Read every list and text
+// field with a guard, so one odd entry cannot stop the whole page.
 export function toProject(entry: Entry): Project {
+  const shots = Array.isArray(entry.shots) ? entry.shots.filter((shot) => typeof shot === 'string') : [];
+  const cover = typeof entry.cover === 'string' ? entry.cover : '';
+  const tags = Array.isArray(entry.tags) ? entry.tags : [];
+
   return {
     id: entry.id,
-    title: entry.title,
-    description: entry.description,
+    title: entry.title || 'Untitled',
+    description: entry.description || '',
     tagline: entry.tagline || undefined,
     moreInfo: entry.moreInfo || undefined,
-    tags: entry.tags,
+    tags,
     kind: entry.kind || undefined,
     room: entry.room || undefined,
     year: entry.year ?? undefined,
     repoUrl: entry.repoUrl || undefined,
     liveUrl: entry.liveUrl || undefined,
-    type: entry.type,
-    section: entry.section,
+    type: entry.type === 'tool' ? 'tool' : 'feature',
+    section: entry.section || 'projects',
     iconName: entry.iconName,
-    shots: entry.shots,
-    imageUrl: entry.cover || entry.shots[0] || '',
+    shots,
+    imageUrl: cover || shots[0] || '',
     imageHint: '',
     coverNote: entry.coverNote || undefined,
     checkedOn: entry.checkedOn || undefined,

@@ -63,7 +63,9 @@ export async function getEntriesWithStatus(): Promise<EntriesResult> {
       const store = await getBlobStore();
       const stored = await store.get(ENTRIES_KEY, { type: 'json' });
       if (Array.isArray(stored)) {
-        return { entries: stored as Entry[], storage: 'blobs', storeError: null };
+        // Skip anything that is not an object, so one bad record cannot break a page.
+        const clean = stored.filter((item) => item && typeof item === 'object');
+        return { entries: clean as Entry[], storage: 'blobs', storeError: null };
       }
 
       const seed = seedEntries();
@@ -78,7 +80,10 @@ export async function getEntriesWithStatus(): Promise<EntriesResult> {
 
   try {
     const fromFile = await readFileEntries();
-    if (fromFile) return { entries: fromFile, storage: 'file', storeError: null };
+    if (fromFile) {
+      const clean = fromFile.filter((item) => item && typeof item === 'object');
+      return { entries: clean, storage: 'file', storeError: null };
+    }
 
     const seed = seedEntries();
     await writeFileEntries(seed);

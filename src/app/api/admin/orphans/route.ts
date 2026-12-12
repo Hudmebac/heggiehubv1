@@ -28,6 +28,7 @@ async function findOrphans(): Promise<Found> {
 
   const used = new Set<string>();
   for (const entry of entries) {
+    if (!Array.isArray(entry.shots)) continue;
     for (const shot of entry.shots) used.add(shot);
   }
 

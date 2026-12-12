@@ -4,14 +4,22 @@ import { OfficeBlueprint } from '@/components/office-blueprint';
 import { ProjectShelf } from '@/components/project-shelf';
 import { Footer } from '@/components/footer';
 import { getEntries } from '@/lib/project-store';
-import { toProject } from '@/lib/entries';
+import { seedEntries, toProject } from '@/lib/entries';
+import type { Project } from '@/types/project';
 
 // The list can change from the admin page, so read it on every request.
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const entries = await getEntries();
-  const projects = entries.map(toProject);
+  let projects: Project[];
+
+  try {
+    const entries = await getEntries();
+    projects = entries.map(toProject);
+  } catch {
+    // A bad entry or an unreachable store must not stop the home page.
+    projects = seedEntries().map(toProject);
+  }
 
   return (
     <div className="flex flex-col min-h-screen">

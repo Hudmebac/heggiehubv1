@@ -5,6 +5,11 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 export async function POST() {
-  await endSession();
+  try {
+    await endSession();
+  } catch {
+    // The cookie may already be gone. The page clears its own token.
+  }
+
   return NextResponse.json({ ok: true });
 }
