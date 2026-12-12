@@ -1,5 +1,6 @@
 import { Header } from '@/components/header';
 import { HeroSection } from '@/components/hero-section';
+import { OfficeBlueprint } from '@/components/office-blueprint';
 import { ProjectShelf } from '@/components/project-shelf';
 import { GallerySection } from '@/components/gallery-section';
 import { JukeboxSection } from '@/components/jukebox-section';
@@ -11,6 +12,7 @@ export default function Home() {
       <Header />
       <main id="main" className="flex-grow">
         <HeroSection />
+        <OfficeBlueprint />
         <ProjectShelf />
         <GallerySection />
         <JukeboxSection />

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Github, Linkedin, Lock, Menu, Network, GalleryVerticalEnd, X } from 'lucide-react';
 
 const navLinks = [
+  { href: '/#office', label: 'Office' },
   { href: '/#shelf', label: 'Work' },
   { href: '/#gallery', label: 'Gallery' },
   { href: '/#about', label: 'About' },

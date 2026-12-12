@@ -95,3 +95,31 @@
     @apply px-4 py-12 sm:px-6 lg:px-8 lg:py-16;
   }
 }
+
+/* Office floor plan */
+.blueprint-room .room-fill {
+  fill: rgba(23, 58, 82, 0.55);
+  transition: fill 150ms ease;
+}
+
+.blueprint-room:hover .room-fill,
+a:hover .blueprint-room .room-fill {
+  fill: rgba(47, 111, 152, 0.8);
+}
+
+.blueprint-room:focus-visible .room-fill,
+a:focus-visible .blueprint-room .room-fill {
+  stroke: #ffc857;
+  stroke-width: 3;
+}
+
+.blueprint-room text,
+.blueprint-room rect,
+.blueprint-room line,
+.blueprint-room path {
+  pointer-events: none;
+}
+
+.blueprint-room {
+  cursor: pointer;
+}
