@@ -573,7 +573,7 @@ const shotCounts: Record<string, number> = {
   Emberglow: 5,
   'Happy Birthday': 1,
   HegArt: 1,
-  'HEGGIE:Space Game': 1,
+  'HEGGIE:Space Game': 5,
   HegGeo: 2,
   Heggles: 1,
   HeggieHubV1: 5,
