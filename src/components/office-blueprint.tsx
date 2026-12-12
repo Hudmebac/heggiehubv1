@@ -46,6 +46,7 @@ const WINGS: Wing[] = [
       'ZoomZac',
       'HegArt',
       'Zenzac',
+      'Helix Space',
     ],
   },
   {
@@ -253,16 +254,32 @@ const ROUTES: Route[] = [
   },
 ];
 
+// A small person: round head, hair, neck, shirt, arms with hands and two legs with shoes.
 function Sprite({ palette }: { palette: Route['palette'] }) {
   return (
     <g>
-      <rect x={-4} y={-17} width={8} height={4} fill={palette.hair} />
-      <rect x={-3} y={-14} width={6} height={4} fill={palette.skin} />
-      <rect x={-4} y={-10} width={8} height={7} fill={palette.shirt} />
-      <rect x={-6} y={-10} width={2} height={5} fill={palette.shirt} />
-      <rect x={4} y={-10} width={2} height={5} fill={palette.shirt} />
-      <rect x={-3} y={-3} width={2} height={3} fill={palette.trousers} />
-      <rect x={1} y={-3} width={2} height={3} fill={palette.trousers} />
+      {/* legs */}
+      <rect x={-2.8} y={-5.2} width={2.3} height={4.6} rx={1.1} fill={palette.trousers} />
+      <rect x={0.5} y={-5.2} width={2.3} height={4.6} rx={1.1} fill={palette.trousers} />
+      {/* shoes */}
+      <rect x={-3.4} y={-1.4} width={3} height={1.6} rx={0.8} fill="#101a24" />
+      <rect x={0.4} y={-1.4} width={3} height={1.6} rx={0.8} fill="#101a24" />
+      {/* body */}
+      <path
+        d="M -3.6 -12.6 Q -3.6 -13.6 -2.4 -13.6 L 2.4 -13.6 Q 3.6 -13.6 3.6 -12.6 L 3.6 -5.4 Q 3.6 -4.4 2.4 -4.4 L -2.4 -4.4 Q -3.6 -4.4 -3.6 -5.4 Z"
+        fill={palette.shirt}
+      />
+      {/* arms and hands */}
+      <rect x={-5.5} y={-12.8} width={2} height={6.6} rx={1} fill={palette.shirt} />
+      <rect x={3.5} y={-12.8} width={2} height={6.6} rx={1} fill={palette.shirt} />
+      <circle cx={-4.5} cy={-6} r={1.2} fill={palette.skin} />
+      <circle cx={4.5} cy={-6} r={1.2} fill={palette.skin} />
+      {/* neck */}
+      <rect x={-1} y={-15.2} width={2} height={2} fill={palette.skin} />
+      {/* head and hair */}
+      <circle cx={0} cy={-17.4} r={3.1} fill={palette.skin} />
+      <path d="M -3.1 -17.6 A 3.1 3.1 0 0 1 3.1 -17.6 Z" fill={palette.hair} />
+      <path d="M -3.1 -17.6 Q -2.4 -21.2 0 -21.2 Q 2.4 -21.2 3.1 -17.6 Z" fill={palette.hair} />
     </g>
   );
 }
