@@ -227,7 +227,7 @@ export const allTheProjects: Project[] = [
     kind: 'Web App',
     room: 'Control Room',
     year: 2025,
-    repoUrl: 'https://github.com/Hudmebac/helioheggie',
+    repoUrl: 'https://github.com/Hudmebac/HeliosControl',
     liveUrl: 'https://helioheggie.netlify.app/',
     type: 'feature',
     icon: Sun,
