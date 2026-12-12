@@ -123,3 +123,14 @@ a:focus-visible .blueprint-room .room-fill {
 .blueprint-room {
   cursor: pointer;
 }
+
+/* The small dot that opens a room's details in the shelf */
+.blueprint-detail circle {
+  transition: fill 150ms ease;
+  cursor: pointer;
+}
+
+.blueprint-detail:hover circle,
+.blueprint-detail:focus-visible circle {
+  fill: rgba(90, 209, 255, 0.35);
+}

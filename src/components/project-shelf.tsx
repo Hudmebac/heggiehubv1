@@ -1,9 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { features, playAreaFeatures, usefulTools } from '@/data/projects';
+import type { Project } from '@/types/project';
 import { ProjectCard } from './project-card';
+import { ProjectDialog, type ProjectDialogMode } from './project-dialog';
+import { projectSlug } from '@/lib/project-slug';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -15,9 +18,17 @@ const tabs: { key: TabKey; label: string }[] = [
   { key: 'tools', label: 'Tools' },
 ];
 
+const allProjects = [...features, ...playAreaFeatures, ...usefulTools];
+
+const tabFor = (project: Project): TabKey => {
+  if (project.type === 'tool') return 'tools';
+  return playAreaFeatures.some((item) => item.title === project.title) ? 'play-area' : 'projects';
+};
+
 export function ProjectShelf() {
   const [active, setActive] = useState<TabKey>('projects');
   const [query, setQuery] = useState('');
+  const [dialog, setDialog] = useState<{ project: Project; mode: ProjectDialogMode } | null>(null);
 
   const lists = {
     projects: features,
@@ -43,6 +54,32 @@ export function ProjectShelf() {
     );
   }, [active, query, lists]);
 
+  // A room on the floor plan links to #project=<slug>. Open that card's dialog.
+  useEffect(() => {
+    const openFromHash = () => {
+      const match = window.location.hash.match(/^#project=([^&]+)$/);
+      if (!match) return;
+
+      const slug = decodeURIComponent(match[1]);
+      const project = allProjects.find((item) => projectSlug(item.title) === slug);
+      if (!project) return;
+
+      setQuery('');
+      setActive(tabFor(project));
+      setDialog({ project, mode: project.moreInfo ? 'info' : 'shots' });
+
+      window.setTimeout(() => {
+        document
+          .getElementById(`project-${slug}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 200);
+    };
+
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    return () => window.removeEventListener('hashchange', openFromHash);
+  }, []);
+
   const activeLabel = tabs.find((tab) => tab.key === active)?.label || 'Projects';
 
   const clearFilters = () => {
@@ -56,7 +93,7 @@ export function ProjectShelf() {
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl">The shelf</h2>
           <p className="mt-3 text-muted-foreground">
-            {counts.projects + counts['play-area'] + counts.tools} things to open. Pick a tab,
+            {counts.projects + counts['play-area'] + counts.tools} entries on the shelf. Pick a tab,
             then search if you know what you want.
           </p>
         </div>
@@ -120,7 +157,12 @@ export function ProjectShelf() {
         {results.length > 0 ? (
           <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {results.map((project) => (
-              <ProjectCard key={project.title} project={project} />
+              <ProjectCard
+                key={project.title}
+                project={project}
+                onShowInfo={(item) => setDialog({ project: item, mode: 'info' })}
+                onShowShots={(item) => setDialog({ project: item, mode: 'shots' })}
+              />
             ))}
           </div>
         ) : (
@@ -131,6 +173,12 @@ export function ProjectShelf() {
             </Button>
           </div>
         )}
+
+        <ProjectDialog
+          project={dialog?.project ?? null}
+          mode={dialog?.mode ?? 'info'}
+          onClose={() => setDialog(null)}
+        />
       </div>
     </section>
   );

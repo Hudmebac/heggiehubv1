@@ -15,5 +15,7 @@ export interface Project {
   room?: string; // Short room name on the office floor plan
   year?: number;
   shots?: string[]; // Screenshots of the live site, newest first
+  coverNote?: string; // Shown in place of a cover when there is no screenshot
+  checkedOn?: string; // When the screenshots were last checked, e.g. Dec 2026
   icon?: React.ComponentType<{ className?: string }>; // Optional icon component
 }

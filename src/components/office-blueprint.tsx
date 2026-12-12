@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { officeRooms } from '@/data/projects';
+import { projectSlug } from '@/lib/project-slug';
 
 const PLAN = { left: 20, right: 1180, top: 20, bottom: 980 };
 
@@ -79,8 +80,31 @@ const byTitle = new Map(officeRooms.map((project) => [project.title, project]));
 const projectName = (title: string) => title.split(' (')[0];
 const ROOM_LABEL = (title: string) => byTitle.get(title)?.room || projectName(title);
 
-const short = (value: string, max: number) =>
-  value.length > max ? `${value.slice(0, max - 1).trimEnd()}…` : value;
+// Break a long project name into at most two lines, so no room label ends in an ellipsis.
+function wrapLabel(value: string, maxChars: number, maxLines: number): string[] {
+  const words = value.split(' ');
+  const lines: string[] = [];
+  let current = '';
+
+  for (const word of words) {
+    if (!current) {
+      current = word;
+      continue;
+    }
+    if (`${current} ${word}`.length <= maxChars) {
+      current = `${current} ${word}`;
+    } else {
+      lines.push(current);
+      current = word;
+    }
+  }
+  if (current) lines.push(current);
+
+  if (lines.length <= maxLines) return lines;
+  const kept = lines.slice(0, maxLines - 1);
+  kept.push(lines.slice(maxLines - 1).join(' '));
+  return kept;
+}
 
 function buildRooms(): Room[] {
   const rooms: Room[] = [];
@@ -405,11 +429,12 @@ export function OfficeBlueprint() {
           <h2 className="text-3xl">The office</h2>
           <p className="mt-3 text-muted-foreground">
             Four departments on one floor. Each room is one project, with a door onto the corridor
-            and windows where the room meets an outside wall. Click a room to open that project.
+            and windows where the room meets an outside wall. Open a room to visit the project, or
+            use the small details dot to read about it here.
           </p>
         </div>
 
-        <div className="mt-8 overflow-x-auto rounded-lg border bg-[#081827] p-2 shadow-inner">
+        <div className="mt-8 hidden overflow-x-auto rounded-lg border bg-[#081827] p-2 shadow-inner lg:block">
           <svg
             viewBox={`${CANVAS.x} 0 ${CANVAS.w} 1060`}
             role="img"
@@ -572,7 +597,7 @@ export function OfficeBlueprint() {
             {ROOMS.map((room) => {
               const project = byTitle.get(room.title);
               const name = ROOM_LABEL(room.title);
-              const label = short(projectName(room.title), room.w < 160 ? 17 : 24);
+              const lines = wrapLabel(projectName(room.title), room.w < 170 ? 18 : 26, 2);
               const deskY = room.y + room.h - 26;
               const centreY = room.y + room.h / 2;
 
@@ -598,7 +623,7 @@ export function OfficeBlueprint() {
                   />
                   <text
                     x={room.x + room.w / 2}
-                    y={centreY - 2}
+                    y={centreY - (lines.length > 1 ? 8 : 2)}
                     textAnchor="middle"
                     fill="#e4f5ff"
                     fontSize={13}
@@ -607,16 +632,19 @@ export function OfficeBlueprint() {
                   >
                     {name}
                   </text>
-                  <text
-                    x={room.x + room.w / 2}
-                    y={centreY + 14}
-                    textAnchor="middle"
-                    fill="#7fb6d4"
-                    fontSize={9.5}
-                    letterSpacing={0.6}
-                  >
-                    {label.toUpperCase()}
-                  </text>
+                  {lines.map((line, index) => (
+                    <text
+                      key={index}
+                      x={room.x + room.w / 2}
+                      y={centreY + (lines.length > 1 ? 6 : 12) + index * 11}
+                      textAnchor="middle"
+                      fill="#7fb6d4"
+                      fontSize={9.5}
+                      letterSpacing={0.6}
+                    >
+                      {line.toUpperCase()}
+                    </text>
+                  ))}
                   {room.h >= 150 ? (
                     <g stroke="#3b7f9f" strokeOpacity={0.65} fill="none">
                       {[room.x + 18, room.x + room.w - 52].map((dx) => (
@@ -633,19 +661,61 @@ export function OfficeBlueprint() {
                 </g>
               );
 
-              if (!project || !project.liveUrl) return <g key={room.title}>{body}</g>;
+              if (!project) return <g key={room.title}>{body}</g>;
+
+              // Keep the details dot away from the door: each room puts its door on one side.
+              const dotX = room.door === 'e' ? room.x + 15 : room.x + room.w - 15;
+              const dotY = room.door === 'n' ? room.y + room.h - 16 : room.y + 16;
+
+              const details = (
+                <a
+                  href={`#project=${encodeURIComponent(projectSlug(project.title))}`}
+                  aria-label={`Read about ${project.title}`}
+                >
+                  <g className="blueprint-detail">
+                    <circle
+                      cx={dotX}
+                      cy={dotY}
+                      r={7.5}
+                      fill="#0b1f31"
+                      stroke={room.accent}
+                      strokeOpacity={0.8}
+                    />
+                    <text
+                      x={dotX}
+                      y={dotY + 4}
+                      textAnchor="middle"
+                      fill={room.accent}
+                      fontSize={10}
+                      fontWeight={700}
+                      fontStyle="italic"
+                    >
+                      i
+                    </text>
+                  </g>
+                </a>
+              );
 
               return (
-                <a
-                  key={room.title}
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${project.title}: open the live site`}
-                >
-                  <title>{`${project.title} — ${project.tagline || project.description}`}</title>
-                  {body}
-                </a>
+                <g key={room.title}>
+                  {project.liveUrl ? (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${project.title}: open the live site`}
+                    >
+                      <title>{`${project.title} — ${project.tagline || project.description}`}</title>
+                      {body}
+                    </a>
+                  ) : (
+                    <g>
+                      <title>{`${project.title} — ${project.coverNote || project.tagline || project.description}`}</title>
+                      {body}
+                    </g>
+                  )}
+                  {details}
+                </g>
               );
             })}
 
@@ -672,14 +742,30 @@ export function OfficeBlueprint() {
               <text x={44} y={1039} fill="#6ea9c9" fontSize={10} letterSpacing={1}>
                 {`${officeRooms.length} ROOMS · 4 DEPARTMENTS · 4 STAFF ON SHIFT`}
               </text>
-              {WINGS.map((wing, i) => (
-                <g key={wing.id} transform={`translate(${560 + i * 150} 0)`}>
-                  <rect x={0} y={1018} width={10} height={10} fill={wing.accent} />
-                  <text x={16} y={1027} fill="#9fc4da" fontSize={9} letterSpacing={1.2}>
-                    {wing.label}
+              {/* key: a door swing, a window, and the small details dot */}
+              <g transform="translate(620 1018)">
+                <path d="M 0 18 A 18 18 0 0 1 18 0" fill="none" stroke="#9fc4da" strokeWidth={1.2} strokeOpacity={0.8} />
+                <line x1={0} y1={18} x2={0} y2={0} stroke="#9fc4da" strokeWidth={1.2} strokeOpacity={0.8} />
+                <text x={26} y={10} fill="#9fc4da" fontSize={9} letterSpacing={1.2}>
+                  DOOR
+                </text>
+                <g transform="translate(110 12)">
+                  <line x1={-9} y1={-2} x2={9} y2={-2} stroke="#b7ecff" strokeWidth={1.2} />
+                  <line x1={-9} y1={2} x2={9} y2={2} stroke="#b7ecff" strokeWidth={1.2} />
+                  <text x={18} y={4} fill="#9fc4da" fontSize={9} letterSpacing={1.2}>
+                    WINDOW
                   </text>
                 </g>
-              ))}
+                <g transform="translate(250 12)">
+                  <circle cx={0} cy={-2} r={7} fill="none" stroke="#9fc4da" strokeWidth={1.2} />
+                  <text x={0} y={1.5} textAnchor="middle" fill="#9fc4da" fontSize={8} fontStyle="italic">
+                    i
+                  </text>
+                  <text x={16} y={4} fill="#9fc4da" fontSize={9} letterSpacing={1.2}>
+                    DETAILS
+                  </text>
+                </g>
+              </g>
             </g>
 
             {/* west wing label, in the left margin so it stays straight and clear */}
@@ -731,9 +817,60 @@ export function OfficeBlueprint() {
             </g>
           </svg>
         </div>
-        <p className="mt-3 text-center text-xs text-muted-foreground md:hidden">
-          Swipe the plan sideways to see every room.
-        </p>
+        {/* phones get the same rooms as a list, so nothing needs a sideways scroll */}
+        <div className="mt-8 space-y-6 lg:hidden">
+          {WINGS.map((wing) => (
+            <div key={wing.id}>
+              <h3
+                className="flex flex-wrap items-center gap-2 text-sm tracking-wider"
+                style={{ color: wing.accent }}
+              >
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: wing.accent }} />
+                {wing.label}
+                <span className="text-xs font-normal tracking-normal text-muted-foreground">
+                  {wing.titles.length} rooms
+                </span>
+              </h3>
+              <ul className="mt-3 grid gap-2">
+                {wing.titles.map((title) => {
+                  const project = byTitle.get(title);
+                  if (!project) return null;
+                  return (
+                    <li
+                      key={title}
+                      className="flex items-start justify-between gap-3 rounded-md border bg-card px-3 py-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium">{ROOM_LABEL(title)}</p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {projectName(title)}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 gap-3 text-xs">
+                        <a
+                          href={`#project=${encodeURIComponent(projectSlug(project.title))}`}
+                          className="underline underline-offset-2"
+                        >
+                          Details
+                        </a>
+                        {project.liveUrl ? (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline underline-offset-2"
+                          >
+                            Open
+                          </a>
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
