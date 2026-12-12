@@ -34,6 +34,7 @@ import {
   Flame,
   FileSearch,
   Bot,
+  ShieldCheck,
 } from 'lucide-react';
 
 // Screenshot paths for a site, e.g. shots('zoomzac', 3) gives /shots/zoomzac/01.jpg .. 03.jpg
@@ -283,6 +284,23 @@ export const allTheProjects: Project[] = [
     liveUrl: 'https://zenzac.netlify.app/',
     type: 'feature',
     icon: Smile,
+  },
+  {
+    title: 'Helios Energy Intelligence',
+    description:
+      'An independent research layer for UK home energy: check solar, battery and EV claims against dated sources.',
+    tagline: 'Evidence, not a sales visit.',
+    moreInfo:
+      'Helios is an independent research layer for UK homeowners. It takes the claims made about home energy (payback, export rates, battery value, charging cost) and holds them against primary sources, dated assumptions and honest ranges, then shows the working.\nFour tools do the checking, and all are free with no account: a roof designer that finds your mapped building or lets you draw the roof, a solar and grant calculator, an ecosystem simulator that models solar, a battery, an EV and a tariff at half-hour resolution, and a quote checker that flags claims that cannot be checked and arithmetic that does not reconcile.\nIt takes no commission from installers, gives every source a date, and publishes ranges instead of one flattering number. Eleven library pages explain how solar, batteries, EVs, tariffs and grants work. The figures were last checked on 28 November 2026. It is research, not installation advice.',
+    imageUrl: '/shots/helios-energy/01.jpg',
+    imageHint: 'energy research tools',
+    tags: ['Research', 'Energy', 'Solar', 'Battery', 'EV Charger'],
+    kind: 'Research Site',
+    room: 'Roof Lab',
+    year: 2026,
+    liveUrl: 'https://heliosuk.netlify.app/',
+    type: 'feature',
+    icon: ShieldCheck,
   },
   {
     title: 'Helios UK',
@@ -566,6 +584,7 @@ const shotCounts: Record<string, number> = {
   'Story Skyzer': 1,
   Zenzac: 5,
   'Helios UK': 5,
+  'Helios Energy Intelligence': 5,
   'Down, Down, Down': 2,
   'Helios Elements': 2,
   'Helios REA (The Teardown Room)': 5,
@@ -606,6 +625,7 @@ const shotSlugs: Record<string, string> = {
   'Story Skyzer': 'story-skyzer',
   Zenzac: 'zenzac',
   'Helios UK': 'helios-uk',
+  'Helios Energy Intelligence': 'helios-energy',
   'Down, Down, Down': 'down-down-down',
   'Helios Elements': 'helios-elements',
   'Helios REA (The Teardown Room)': 'helios-rea',
