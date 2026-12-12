@@ -1,6 +1,11 @@
 import type React from 'react';
 
+import type { EntrySection } from '@/types/entry';
+
 export interface Project {
+  id?: string; // Stable id, kept when the title changes
+  section?: EntrySection; // Which shelf tab the entry sits on
+  iconName?: string; // Stored icon name, used instead of the component
   title: string;
   description: string;
   imageUrl: string;

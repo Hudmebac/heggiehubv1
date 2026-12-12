@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { officeRooms } from '@/data/projects';
 import { projectSlug } from '@/lib/project-slug';
+import type { Project } from '@/types/project';
 
 const PLAN = { left: 20, right: 1180, top: 20, bottom: 980 };
 
@@ -78,9 +78,7 @@ type Room = {
 const WING_BY_TITLE = new Map<string, Wing>();
 for (const wing of WINGS) for (const title of wing.titles) WING_BY_TITLE.set(title, wing);
 
-const byTitle = new Map(officeRooms.map((project) => [project.title, project]));
 const projectName = (title: string) => title.split(' (')[0];
-const ROOM_LABEL = (title: string) => byTitle.get(title)?.room || projectName(title);
 
 // Break a long project name into at most two lines, so no room label ends in an ellipsis.
 function wrapLabel(value: string, maxChars: number, maxLines: number): string[] {
@@ -376,11 +374,17 @@ function Window({ room }: { room: Room }) {
   );
 }
 
-export function OfficeBlueprint() {
+export function OfficeBlueprint({ projects }: { projects: Project[] }) {
   const spriteRefs = useRef<Array<SVGGElement | null>>([]);
+  // Rooms are fixed on the plan, so a room is found by the project id, not the title.
+  const byId = new Map(
+    projects.map((project) => [project.id ?? projectSlug(project.title), project] as const)
+  );
+  const projectFor = (title: string) => byId.get(projectSlug(title)) ?? null;
+  const roomLabel = (title: string) => projectFor(title)?.room || projectName(title);
   // The details dot opens a short note under the plan, so the reader stays on the floor.
   const [openTitle, setOpenTitle] = useState<string | null>(null);
-  const openProject = openTitle ? byTitle.get(openTitle) ?? null : null;
+  const openProject = openTitle ? projectFor(openTitle) : null;
   const openRoom = openTitle ? ROOMS.find((room) => room.title === openTitle) ?? null : null;
   const openWing = openTitle ? WING_BY_TITLE.get(openTitle) : undefined;
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -627,9 +631,9 @@ export function OfficeBlueprint() {
             </text>
 
             {ROOMS.map((room) => {
-              const project = byTitle.get(room.title);
-              const name = ROOM_LABEL(room.title);
-              const lines = wrapLabel(projectName(room.title), room.w < 170 ? 18 : 26, 2);
+              const project = projectFor(room.title);
+              const name = roomLabel(room.title);
+              const lines = wrapLabel(projectName(project?.title ?? room.title), room.w < 170 ? 18 : 26, 2);
               const deskY = room.y + room.h - 26;
               const centreY = room.y + room.h / 2;
 
@@ -779,7 +783,7 @@ export function OfficeBlueprint() {
                 HEGGIEHUB · FLOOR PLAN 02
               </text>
               <text x={44} y={1039} fill="#6ea9c9" fontSize={10} letterSpacing={1}>
-                {`${officeRooms.length} ROOMS · 4 DEPARTMENTS · 4 STAFF ON SHIFT`}
+                {`${ROOMS.length} ROOMS · 4 DEPARTMENTS · 4 STAFF ON SHIFT`}
               </text>
               {/* key: a door swing, a window, and the small details dot */}
               <g transform="translate(620 1018)">
@@ -868,7 +872,7 @@ export function OfficeBlueprint() {
                     className="text-[11px] tracking-[0.18em]"
                     style={{ color: openRoom.accent }}
                   >
-                    {`ROOM · ${ROOM_LABEL(openProject.title).toUpperCase()}`}
+                    {`ROOM · ${roomLabel(openProject.title).toUpperCase()}`}
                     {openWing ? ` · ${openWing.label}` : ''}
                   </p>
                   <h3 className="mt-1 text-xl normal-case tracking-normal text-[#e4f5ff]">
@@ -969,7 +973,7 @@ export function OfficeBlueprint() {
               </h3>
               <ul className="mt-3 grid gap-2">
                 {wing.titles.map((title) => {
-                  const project = byTitle.get(title);
+                  const project = projectFor(title);
                   if (!project) return null;
                   return (
                     <li
@@ -977,9 +981,9 @@ export function OfficeBlueprint() {
                       className="flex items-start justify-between gap-3 rounded-md border bg-card px-3 py-2"
                     >
                       <div className="min-w-0">
-                        <p className="text-sm font-medium">{ROOM_LABEL(title)}</p>
+                        <p className="text-sm font-medium">{roomLabel(title)}</p>
                         <p className="truncate text-xs text-muted-foreground">
-                          {projectName(title)}
+                          {projectName(project.title)}
                         </p>
                       </div>
                       <div className="flex shrink-0 gap-3 text-xs">

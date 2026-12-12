@@ -4,12 +4,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from './theme-toggle';
 import { Button } from '@/components/ui/button';
-import { Github, Linkedin, Lock, Menu, Network, GalleryVerticalEnd, X } from 'lucide-react';
+import { Github, Linkedin, Lock, Menu, Network, X } from 'lucide-react';
 
 const navLinks = [
   { href: '/#office', label: 'Office' },
   { href: '/#shelf', label: 'Work' },
-  { href: '/#gallery', label: 'Gallery' },
   { href: '/#about', label: 'About' },
 ];
 
@@ -33,12 +32,6 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-1 md:flex">
-          <Button variant="ghost" size="icon" asChild>
-            <Link href="/gallery" title="Gallery">
-              <GalleryVerticalEnd className="h-5 w-5" />
-              <span className="sr-only">Gallery</span>
-            </Link>
-          </Button>
           <Button variant="ghost" size="icon" asChild>
             <a
               href="https://www.linkedin.com/in/craig-heggie-a51b4340/"
@@ -93,13 +86,6 @@ export function Header() {
                 {link.label}
               </Link>
             ))}
-            <Link
-              href="/gallery"
-              onClick={() => setMenuOpen(false)}
-              className="rounded-md px-2 py-3 text-sm font-medium hover:bg-muted"
-            >
-              Gallery page
-            </Link>
             <a
               href="https://www.linkedin.com/in/craig-heggie-a51b4340/"
               target="_blank"

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import { features, playAreaFeatures, usefulTools } from '@/data/projects';
 import type { Project } from '@/types/project';
 import { ProjectCard } from './project-card';
 import { ProjectDialog, type ProjectDialogMode } from './project-dialog';
@@ -18,28 +17,31 @@ const tabs: { key: TabKey; label: string }[] = [
   { key: 'tools', label: 'Tools' },
 ];
 
-const allProjects = [...features, ...playAreaFeatures, ...usefulTools];
-
 const tabFor = (project: Project): TabKey => {
-  if (project.type === 'tool') return 'tools';
-  return playAreaFeatures.some((item) => item.title === project.title) ? 'play-area' : 'projects';
+  if (project.section) return project.section;
+  return project.type === 'tool' ? 'tools' : 'projects';
 };
 
-export function ProjectShelf() {
+const sortByTitle = (a: Project, b: Project) => a.title.localeCompare(b.title);
+
+export function ProjectShelf({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState<TabKey>('projects');
   const [query, setQuery] = useState('');
   const [dialog, setDialog] = useState<{ project: Project; mode: ProjectDialogMode } | null>(null);
 
-  const lists = {
-    projects: features,
-    'play-area': playAreaFeatures,
-    tools: usefulTools,
-  };
+  const lists = useMemo(
+    () => ({
+      projects: projects.filter((project) => tabFor(project) === 'projects').sort(sortByTitle),
+      'play-area': projects.filter((project) => tabFor(project) === 'play-area').sort(sortByTitle),
+      tools: projects.filter((project) => tabFor(project) === 'tools').sort(sortByTitle),
+    }),
+    [projects]
+  );
 
   const counts = {
-    projects: features.length,
-    'play-area': playAreaFeatures.length,
-    tools: usefulTools.length,
+    projects: lists.projects.length,
+    'play-area': lists['play-area'].length,
+    tools: lists.tools.length,
   };
 
   const results = useMemo(() => {
@@ -61,7 +63,7 @@ export function ProjectShelf() {
       if (!match) return;
 
       const slug = decodeURIComponent(match[1]);
-      const project = allProjects.find((item) => projectSlug(item.title) === slug);
+      const project = projects.find((item) => (item.id ?? projectSlug(item.title)) === slug);
       if (!project) return;
 
       setQuery('');
@@ -78,7 +80,7 @@ export function ProjectShelf() {
     openFromHash();
     window.addEventListener('hashchange', openFromHash);
     return () => window.removeEventListener('hashchange', openFromHash);
-  }, []);
+  }, [projects]);
 
   const activeLabel = tabs.find((tab) => tab.key === active)?.label || 'Projects';
 
@@ -158,7 +160,7 @@ export function ProjectShelf() {
           <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {results.map((project) => (
               <ProjectCard
-                key={project.title}
+                key={project.id ?? project.title}
                 project={project}
                 onShowInfo={(item) => setDialog({ project: item, mode: 'info' })}
                 onShowShots={(item) => setDialog({ project: item, mode: 'shots' })}

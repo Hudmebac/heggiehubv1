@@ -1,13 +1,16 @@
 import Link from 'next/link';
 import { ArrowRight, Github, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { features, playAreaFeatures, usefulTools } from '@/data/projects';
+import type { Project } from '@/types/project';
 
-export function HeroSection() {
+export function HeroSection({ projects }: { projects: Project[] }) {
+  const sectionOf = (project: Project) =>
+    project.section ?? (project.type === 'tool' ? 'tools' : 'projects');
+
   const stats = [
-    { label: 'Projects', value: features.length },
-    { label: 'Play area', value: playAreaFeatures.length },
-    { label: 'Tools', value: usefulTools.length },
+    { label: 'Projects', value: projects.filter((project) => sectionOf(project) === 'projects').length },
+    { label: 'Play area', value: projects.filter((project) => sectionOf(project) === 'play-area').length },
+    { label: 'Tools', value: projects.filter((project) => sectionOf(project) === 'tools').length },
   ];
 
   return (

@@ -1,7 +1,8 @@
 import type { Project } from '@/types/project';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ExternalLink, Github, Images, Info, Package } from 'lucide-react';
+import { ExternalLink, Github, Images, Info } from 'lucide-react';
+import { iconByName } from '@/components/project-icons';
 import { projectSlug } from '@/lib/project-slug';
 
 interface ProjectCardProps {
@@ -13,7 +14,7 @@ interface ProjectCardProps {
 const MAX_TAGS = 4;
 
 export function ProjectCard({ project, onShowInfo, onShowShots }: ProjectCardProps) {
-  const ProjectIcon = project.icon || Package;
+  const ProjectIcon = project.icon || iconByName(project.iconName);
   const visibleTags = project.tags.slice(0, MAX_TAGS);
   const extraTags = project.tags.length - visibleTags.length;
   const kindFromTags = ['Game', 'Web App', 'Web Page', 'Research', 'Books'].find((tag) =>
@@ -22,12 +23,12 @@ export function ProjectCard({ project, onShowInfo, onShowShots }: ProjectCardPro
   const kind = project.kind || (project.type === 'tool' ? 'Tool' : kindFromTags || 'Project');
   const openLabel = project.type === 'tool' ? 'Open tool' : 'Open';
   const shots = project.shots ?? [];
-  const cover = shots[0];
+  const cover = project.imageUrl || shots[0];
   const shotLabel = shots.length === 1 ? 'screenshot' : 'screenshots';
 
   return (
     <article
-      id={`project-${projectSlug(project.title)}`}
+      id={`project-${project.id ?? projectSlug(project.title)}`}
       className="group flex h-full scroll-mt-24 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-lg"
     >
       {cover ? (
