@@ -8,7 +8,10 @@ export interface Project {
   tags: string[];
   liveUrl?: string;
   repoUrl?: string;
-  type: 'app' | 'tool';
+  type: 'feature' | 'tool';
   moreInfo?: string;
+  tagline?: string; // Short line shown on the card
+  kind?: string; // Card badge, e.g. Game, App, Book, Research
+  year?: number;
   icon?: React.ComponentType<{ className?: string }>; // Optional icon component
 }

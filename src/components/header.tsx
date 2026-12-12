@@ -1,132 +1,123 @@
+'use client';
+
+import { useState } from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from './theme-toggle';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Network, // Replaced Hub with Network
-  Github,
-  Linkedin,
-  Lock,
-  GalleryVerticalEnd,
-  Sparkles,
-  Wrench,
-  ExternalLink,
-} from 'lucide-react';
-import { features, usefulTools } from '@/data/projects'; // Import project data
+import { Github, Linkedin, Lock, Menu, Network, GalleryVerticalEnd, X } from 'lucide-react';
+
+const navLinks = [
+  { href: '/#shelf', label: 'Work' },
+  { href: '/#gallery', label: 'Gallery' },
+  { href: '/#about', label: 'About' },
+];
 
 export function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 items-center">
-        <Link href="/" className="flex items-center space-x-2 mr-auto group">
-           {/* Replaced Hub icon with Network */}
-           <Network className="h-6 w-6 text-accent transition-transform duration-300 group-hover:rotate-[-15deg]" />
-           <h1 className="text-2xl font-bold uppercase tracking-wider">HeggieHub</h1>
+      <div className="container flex h-14 items-center gap-2">
+        <Link href="/" className="mr-auto flex items-center space-x-2" aria-label="HeggieHub home">
+          <Network className="h-6 w-6 text-accent" />
+          <span className="text-xl font-bold uppercase tracking-wider">HeggieHub</span>
         </Link>
-        <nav className="flex items-center space-x-1 sm:space-x-2">
-            {/* Features Dropdown */}
-           <DropdownMenu>
-             <DropdownMenuTrigger asChild>
-               <Button variant="ghost" size="icon" title="Features">
-                 <Sparkles className="h-5 w-5" />
-                 <span className="sr-only">Features</span>
-               </Button>
-             </DropdownMenuTrigger>
-             <DropdownMenuContent align="end">
-               <DropdownMenuLabel>Features</DropdownMenuLabel>
-               <DropdownMenuSeparator />
-               {features.map((feature) => (
-                 <DropdownMenuItem key={feature.title} asChild>
-                   <a
-                     href={feature.liveUrl}
-                     target="_blank"
-                     rel="noopener noreferrer"
-                     className="flex items-center justify-between w-full"
-                   >
-                     {feature.title}
-                     {feature.liveUrl && <ExternalLink className="h-4 w-4 ml-2 text-muted-foreground" />}
-                   </a>
-                 </DropdownMenuItem>
-               ))}
-                <DropdownMenuSeparator />
-                 <DropdownMenuItem asChild>
-                    <Link href="/#features" className="w-full justify-center">View All Features</Link>
-                 </DropdownMenuItem>
-             </DropdownMenuContent>
-           </DropdownMenu>
 
-            {/* Useful Tools Dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" title="Useful Tools">
-                  <Wrench className="h-5 w-5" />
-                  <span className="sr-only">Useful Tools</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Useful Tools</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {usefulTools.map((tool) => (
-                  <DropdownMenuItem key={tool.title} asChild>
-                    <a
-                      href={tool.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between w-full"
-                    >
-                      {tool.title}
-                      {tool.liveUrl && <ExternalLink className="h-4 w-4 ml-2 text-muted-foreground" />}
-                    </a>
-                  </DropdownMenuItem>
-                ))}
-                 <DropdownMenuSeparator />
-                 <DropdownMenuItem asChild>
-                    <Link href="/#useful-tools" className="w-full justify-center">View All Tools</Link>
-                 </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+        <nav aria-label="Sections" className="hidden items-center gap-1 md:flex">
+          {navLinks.map((link) => (
+            <Button key={link.href} variant="ghost" size="sm" asChild>
+              <Link href={link.href}>{link.label}</Link>
+            </Button>
+          ))}
+        </nav>
 
-            {/* Gallery Link */}
-           <Button variant="ghost" size="icon" asChild>
-             <Link href="/gallery" title="View Gallery">
-                <GalleryVerticalEnd className="h-5 w-5" />
-                <span className="sr-only">Gallery</span>
+        <div className="hidden items-center gap-1 md:flex">
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/gallery" title="Gallery">
+              <GalleryVerticalEnd className="h-5 w-5" />
+              <span className="sr-only">Gallery</span>
             </Link>
           </Button>
-
-           {/* Social Links */}
-           <Button variant="ghost" size="icon" asChild>
-            <a href="https://www.linkedin.com/in/craig-heggie-a51b4340/" target="_blank" rel="noopener noreferrer" title="LinkedIn Profile">
+          <Button variant="ghost" size="icon" asChild>
+            <a
+              href="https://www.linkedin.com/in/craig-heggie-a51b4340/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="LinkedIn profile"
+            >
               <Linkedin className="h-5 w-5" />
               <span className="sr-only">LinkedIn</span>
             </a>
           </Button>
-           <Button variant="ghost" size="icon" asChild>
-            <a href="https://github.com/Hudmebac" target="_blank" rel="noopener noreferrer" title="GitHub Profile">
+          <Button variant="ghost" size="icon" asChild>
+            <a href="https://github.com/Hudmebac" target="_blank" rel="noopener noreferrer" title="GitHub profile">
               <Github className="h-5 w-5" />
-               <span className="sr-only">GitHub</span>
+              <span className="sr-only">GitHub</span>
             </a>
           </Button>
+        </div>
 
-            {/* Admin Link */}
-          <Button variant="ghost" size="icon" asChild>
-             <Link href="/admin" title="Admin Login">
-                <Lock className="h-5 w-5" />
-                <span className="sr-only">Admin</span>
-            </Link>
-          </Button>
+        <Button variant="ghost" size="icon" asChild>
+          <Link href="/admin" title="Admin login">
+            <Lock className="h-5 w-5" />
+            <span className="sr-only">Admin</span>
+          </Link>
+        </Button>
 
-           {/* Theme Toggle */}
-          <ThemeToggle />
-        </nav>
+        <ThemeToggle />
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="md:hidden"
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          <span className="sr-only">{menuOpen ? 'Close menu' : 'Open menu'}</span>
+        </Button>
       </div>
+
+      {menuOpen && (
+        <div id="mobile-menu" className="border-t bg-background md:hidden">
+          <nav aria-label="Mobile sections" className="container flex flex-col py-2">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+                className="rounded-md px-2 py-3 text-sm font-medium hover:bg-muted"
+              >
+                {link.label}
+              </Link>
+            ))}
+            <Link
+              href="/gallery"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-md px-2 py-3 text-sm font-medium hover:bg-muted"
+            >
+              Gallery page
+            </Link>
+            <a
+              href="https://www.linkedin.com/in/craig-heggie-a51b4340/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-md px-2 py-3 text-sm font-medium hover:bg-muted"
+            >
+              LinkedIn
+            </a>
+            <a
+              href="https://github.com/Hudmebac"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-md px-2 py-3 text-sm font-medium hover:bg-muted"
+            >
+              GitHub
+            </a>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }
