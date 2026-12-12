@@ -1,6 +1,13 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { getBlobStore, storageMode, StoreError } from '@/lib/project-store';
+import {
+  getBlobStore,
+  READ_TIMEOUT_MS,
+  storageMode,
+  StoreError,
+  withTimeout,
+  WRITE_TIMEOUT_MS,
+} from '@/lib/project-store';
 
 // Uploaded screenshots use the same two places as the entries: Netlify Blobs
 // on the live site, and .data on a local machine.
@@ -33,8 +40,16 @@ export async function deleteShot(key: string): Promise<boolean> {
   if (storageMode() === 'blobs') {
     try {
       const store = await getBlobStore();
-      await store.delete(blobKey(key));
-      const check = await store.get(blobKey(key), { type: 'arrayBuffer' });
+      await withTimeout(
+        store.delete(blobKey(key)),
+        WRITE_TIMEOUT_MS,
+        'The store did not answer in time.'
+      );
+      const check = await withTimeout(
+        store.get(blobKey(key), { type: 'arrayBuffer' }),
+        READ_TIMEOUT_MS,
+        'The store did not answer in time.'
+      );
       return check === null;
     } catch {
       return false;
@@ -72,7 +87,11 @@ export async function listShotKeys(): Promise<string[]> {
   if (storageMode() === 'blobs') {
     try {
       const store = await getBlobStore();
-      const list = await store.list({ prefix: 'shots/' });
+      const list = await withTimeout(
+        store.list({ prefix: 'shots/' }),
+        READ_TIMEOUT_MS,
+        'The store did not answer in time.'
+      );
       return list.blobs
         .map((blob) => blob.key.replace(/^shots\//, ''))
         .filter((key) => shotKeyPattern.test(key));
@@ -109,9 +128,17 @@ export async function saveShot(key: string, bytes: Uint8Array): Promise<void> {
   if (storageMode() === 'blobs') {
     try {
       const store = await getBlobStore();
-      await store.set(blobKey(key), bytes.buffer as ArrayBuffer);
+      await withTimeout(
+        store.set(blobKey(key), bytes.buffer as ArrayBuffer),
+        WRITE_TIMEOUT_MS,
+        'The store did not answer in time.'
+      );
 
-      const check = await store.get(blobKey(key), { type: 'arrayBuffer' });
+      const check = await withTimeout(
+        store.get(blobKey(key), { type: 'arrayBuffer' }),
+        READ_TIMEOUT_MS,
+        'The store did not answer in time.'
+      );
       if (!check || check.byteLength !== bytes.byteLength) {
         throw new StoreError('The store did not keep the image.');
       }
@@ -140,7 +167,11 @@ export async function readShot(key: string): Promise<Uint8Array | null> {
   if (storageMode() === 'blobs') {
     try {
       const store = await getBlobStore();
-      const data = await store.get(blobKey(key), { type: 'arrayBuffer' });
+      const data = await withTimeout(
+        store.get(blobKey(key), { type: 'arrayBuffer' }),
+        READ_TIMEOUT_MS,
+        'The store did not answer in time.'
+      );
       return data ? new Uint8Array(data) : null;
     } catch {
       return null;

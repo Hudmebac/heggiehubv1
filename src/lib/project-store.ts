@@ -35,6 +35,29 @@ export function storageMode(): StorageMode {
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : 'The store could not be reached.';
 
+// Netlify kills a function that runs too long. The server waits on the store for
+// a short time only. If the store does not answer, the code moves on and says so.
+export const READ_TIMEOUT_MS = 4000;
+export const WRITE_TIMEOUT_MS = 8000;
+
+export async function withTimeout<T>(
+  work: Promise<T>,
+  ms: number,
+  message: string
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const guard = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new StoreError(message)), ms);
+  });
+
+  try {
+    return await Promise.race([work, guard]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 export async function getBlobStore() {
   const { getStore } = await import('@netlify/blobs');
   return getStore(STORE_NAME);
@@ -61,7 +84,11 @@ export async function getEntriesWithStatus(): Promise<EntriesResult> {
   if (storageMode() === 'blobs') {
     try {
       const store = await getBlobStore();
-      const stored = await store.get(ENTRIES_KEY, { type: 'json' });
+      const stored = await withTimeout(
+        store.get(ENTRIES_KEY, { type: 'json' }),
+        READ_TIMEOUT_MS,
+        'The store did not answer in time.'
+      );
       if (Array.isArray(stored)) {
         // Skip anything that is not an object, so one bad record cannot break a page.
         const clean = stored.filter((item) => item && typeof item === 'object');
@@ -69,7 +96,11 @@ export async function getEntriesWithStatus(): Promise<EntriesResult> {
       }
 
       const seed = seedEntries();
-      await store.setJSON(ENTRIES_KEY, seed);
+      await withTimeout(
+        store.setJSON(ENTRIES_KEY, seed),
+        WRITE_TIMEOUT_MS,
+        'The store did not answer in time.'
+      );
       return { entries: seed, storage: 'blobs', storeError: null };
     } catch (error) {
       // The public page still needs a list, but the admin page must not pretend
@@ -104,9 +135,17 @@ export async function saveEntries(entries: Entry[]): Promise<void> {
   if (storageMode() === 'blobs') {
     try {
       const store = await getBlobStore();
-      await store.setJSON(ENTRIES_KEY, entries);
+      await withTimeout(
+        store.setJSON(ENTRIES_KEY, entries),
+        WRITE_TIMEOUT_MS,
+        'The store did not answer in time, so the change was not saved.'
+      );
 
-      const check = await store.get(ENTRIES_KEY, { type: 'json' });
+      const check = await withTimeout(
+        store.get(ENTRIES_KEY, { type: 'json' }),
+        READ_TIMEOUT_MS,
+        'The store did not answer in time, so the change was not saved.'
+      );
       if (!Array.isArray(check) || check.length !== entries.length) {
         throw new StoreError('The store did not keep the change.');
       }
@@ -131,11 +170,19 @@ export async function getAdminSecret(): Promise<string> {
   if (storageMode() === 'blobs') {
     try {
       const store = await getBlobStore();
-      const existing = await store.get(SECRET_KEY, { type: 'text' });
+      const existing = await withTimeout(
+        store.get(SECRET_KEY, { type: 'text' }),
+        READ_TIMEOUT_MS,
+        'The store did not answer in time.'
+      );
       if (existing) return existing;
 
       const created = randomUUID();
-      await store.set(SECRET_KEY, created);
+      await withTimeout(
+        store.set(SECRET_KEY, created),
+        WRITE_TIMEOUT_MS,
+        'The store did not answer in time.'
+      );
       return created;
     } catch (error) {
       throw new StoreError(errorText(error));
