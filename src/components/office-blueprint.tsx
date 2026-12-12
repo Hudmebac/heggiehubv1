@@ -5,6 +5,10 @@ import { officeRooms } from '@/data/projects';
 
 const PLAN = { left: 20, right: 1180, top: 20, bottom: 980 };
 
+// Side margins hold the west and east wing labels, clear of every room.
+const SIDE = 150;
+const CANVAS = { x: -SIDE, w: 1200 + SIDE * 2 };
+
 type Side = 'n' | 's' | 'e' | 'w';
 
 type Wing = {
@@ -407,7 +411,7 @@ export function OfficeBlueprint() {
 
         <div className="mt-8 overflow-x-auto rounded-lg border bg-[#081827] p-2 shadow-inner">
           <svg
-            viewBox="0 0 1200 1060"
+            viewBox={`${CANVAS.x} 0 ${CANVAS.w} 1060`}
             role="img"
             aria-label="Office floor plan with a room for every project, grouped by department"
             className="mx-auto block h-auto w-full min-w-[900px]"
@@ -418,8 +422,8 @@ export function OfficeBlueprint() {
               </pattern>
             </defs>
 
-            <rect x={0} y={0} width={1200} height={1060} fill="#081827" />
-            <rect x={0} y={0} width={1200} height={1060} fill="url(#bp-grid)" opacity={0.7} />
+            <rect x={CANVAS.x} y={0} width={CANVAS.w} height={1060} fill="#081827" />
+            <rect x={CANVAS.x} y={0} width={CANVAS.w} height={1060} fill="url(#bp-grid)" opacity={0.7} />
 
             {/* corridors */}
             <g fill="#0a2236">
@@ -551,34 +555,18 @@ export function OfficeBlueprint() {
               ENTRANCE
             </text>
 
-            {/* wing labels in the corridors */}
-            <text x={30} y={266} fill={WINGS[0].accent} fontSize={10} letterSpacing={2.4} opacity={0.9}>
-              {WINGS[0].label} · NORTH WING
+            {/* north and south department labels, written straight along the corridor */}
+            <text x={34} y={268} fill={WINGS[0].accent} fontSize={18} fontWeight={600} letterSpacing={2}>
+              {WINGS[0].label}
             </text>
-            <text x={30} y={737} fill={WINGS[1].accent} fontSize={10} letterSpacing={2.4} opacity={0.9}>
-              {WINGS[1].label} · SOUTH WING
+            <text x={34} y={289} fill="#7fb6d4" fontSize={12} letterSpacing={0.6}>
+              {`NORTH · ${WINGS[0].titles.length} ROOMS`}
             </text>
-            <text
-              x={311}
-              y={696}
-              fill={WINGS[2].accent}
-              fontSize={10}
-              letterSpacing={2.4}
-              opacity={0.9}
-              transform="rotate(-90 311 696)"
-            >
-              {WINGS[2].label} · WEST WING
+            <text x={34} y={717} fill={WINGS[1].accent} fontSize={18} fontWeight={600} letterSpacing={2}>
+              {WINGS[1].label}
             </text>
-            <text
-              x={869}
-              y={304}
-              fill={WINGS[3].accent}
-              fontSize={10}
-              letterSpacing={2.4}
-              opacity={0.9}
-              transform="rotate(90 869 304)"
-            >
-              {WINGS[3].label} · EAST WING
+            <text x={34} y={738} fill="#7fb6d4" fontSize={12} letterSpacing={0.6}>
+              {`SOUTH · ${WINGS[1].titles.length} ROOMS`}
             </text>
 
             {ROOMS.map((room) => {
@@ -692,6 +680,54 @@ export function OfficeBlueprint() {
                   </text>
                 </g>
               ))}
+            </g>
+
+            {/* west wing label, in the left margin so it stays straight and clear */}
+            <g>
+              <line x1={14} y1={306} x2={14} y2={694} stroke={WINGS[2].accent} strokeOpacity={0.35} strokeWidth={1.5} />
+              <line x1={14} y1={306} x2={PLAN.left} y2={306} stroke={WINGS[2].accent} strokeOpacity={0.35} strokeWidth={1.5} />
+              <line x1={14} y1={694} x2={PLAN.left} y2={694} stroke={WINGS[2].accent} strokeOpacity={0.35} strokeWidth={1.5} />
+              <line x1={14} y1={500} x2={-8} y2={500} stroke={WINGS[2].accent} strokeOpacity={0.55} strokeWidth={1.5} />
+              <rect
+                x={-142}
+                y={464}
+                width={134}
+                height={72}
+                rx={3}
+                fill="#0b1f31"
+                stroke={WINGS[2].accent}
+                strokeOpacity={0.5}
+              />
+              <text x={-130} y={493} fill={WINGS[2].accent} fontSize={18} fontWeight={600} letterSpacing={1.6}>
+                {WINGS[2].label}
+              </text>
+              <text x={-130} y={516} fill="#7fb6d4" fontSize={12} letterSpacing={0.6}>
+                {`WEST · ${WINGS[2].titles.length} ROOMS`}
+              </text>
+            </g>
+
+            {/* east wing label, in the right margin so it stays straight and clear */}
+            <g>
+              <line x1={1186} y1={306} x2={1186} y2={694} stroke={WINGS[3].accent} strokeOpacity={0.35} strokeWidth={1.5} />
+              <line x1={PLAN.right} y1={306} x2={1186} y2={306} stroke={WINGS[3].accent} strokeOpacity={0.35} strokeWidth={1.5} />
+              <line x1={PLAN.right} y1={694} x2={1186} y2={694} stroke={WINGS[3].accent} strokeOpacity={0.35} strokeWidth={1.5} />
+              <line x1={1186} y1={500} x2={1196} y2={500} stroke={WINGS[3].accent} strokeOpacity={0.55} strokeWidth={1.5} />
+              <rect
+                x={1196}
+                y={464}
+                width={134}
+                height={72}
+                rx={3}
+                fill="#0b1f31"
+                stroke={WINGS[3].accent}
+                strokeOpacity={0.5}
+              />
+              <text x={1208} y={493} fill={WINGS[3].accent} fontSize={18} fontWeight={600} letterSpacing={1.6}>
+                {WINGS[3].label}
+              </text>
+              <text x={1208} y={516} fill="#7fb6d4" fontSize={12} letterSpacing={0.6}>
+                {`EAST · ${WINGS[3].titles.length} ROOMS`}
+              </text>
             </g>
           </svg>
         </div>
