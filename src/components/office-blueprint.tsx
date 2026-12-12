@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { officeRooms } from '@/data/projects';
 import { projectSlug } from '@/lib/project-slug';
 
@@ -378,6 +378,18 @@ function Window({ room }: { room: Room }) {
 
 export function OfficeBlueprint() {
   const spriteRefs = useRef<Array<SVGGElement | null>>([]);
+  // The details dot opens a short note under the plan, so the reader stays on the floor.
+  const [openTitle, setOpenTitle] = useState<string | null>(null);
+  const openProject = openTitle ? byTitle.get(openTitle) ?? null : null;
+  const openRoom = openTitle ? ROOMS.find((room) => room.title === openTitle) ?? null : null;
+  const openWing = openTitle ? WING_BY_TITLE.get(openTitle) : undefined;
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
+  // Bring the opened note into view, so the reader sees the expansion at once.
+  useEffect(() => {
+    if (!openTitle || !panelRef.current) return;
+    panelRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [openTitle]);
 
   useEffect(() => {
     const shapes = ROUTES.map((route) => {
@@ -449,8 +461,8 @@ export function OfficeBlueprint() {
           <h2 className="text-3xl">The office</h2>
           <p className="mt-3 text-muted-foreground">
             Four departments on one floor. Each room is one project, with a door onto the corridor
-            and windows where the room meets an outside wall. Open a room to visit the project, or
-            use the small details dot to read about it here.
+            and windows where the room meets an outside wall. Open a room to visit the project. The
+            small details dot opens a short note under the plan, with a link to the full entry.
           </p>
         </div>
 
@@ -621,8 +633,10 @@ export function OfficeBlueprint() {
               const deskY = room.y + room.h - 26;
               const centreY = room.y + room.h / 2;
 
+              const isOpen = openTitle === room.title;
+
               const body = (
-                <g className="blueprint-room">
+                <g className={isOpen ? 'blueprint-room is-open' : 'blueprint-room'}>
                   <rect
                     x={room.x}
                     y={room.y}
@@ -690,14 +704,19 @@ export function OfficeBlueprint() {
               const details = (
                 <a
                   href={`#project=${encodeURIComponent(projectSlug(project.title))}`}
-                  aria-label={`Read about ${project.title}`}
+                  aria-label={`${isOpen ? 'Hide' : 'Show'} details for ${project.title}`}
+                  aria-expanded={isOpen}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    setOpenTitle(isOpen ? null : room.title);
+                  }}
                 >
                   <g className="blueprint-detail">
                     <circle
                       cx={dotX}
                       cy={dotY}
                       r={7.5}
-                      fill="#0b1f31"
+                      fill={isOpen ? room.accent : '#0b1f31'}
                       stroke={room.accent}
                       strokeOpacity={0.8}
                     />
@@ -705,7 +724,7 @@ export function OfficeBlueprint() {
                       x={dotX}
                       y={dotY + 4}
                       textAnchor="middle"
-                      fill={room.accent}
+                      fill={isOpen ? '#081827' : room.accent}
                       fontSize={10}
                       fontWeight={700}
                       fontStyle="italic"
@@ -836,6 +855,103 @@ export function OfficeBlueprint() {
               </text>
             </g>
           </svg>
+
+          {openProject && openRoom ? (
+            <div
+              ref={panelRef}
+              className="mt-2 rounded-md border bg-[#0b1f31] p-5 text-left"
+              style={{ borderColor: `${openRoom.accent}66` }}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <p
+                    className="text-[11px] tracking-[0.18em]"
+                    style={{ color: openRoom.accent }}
+                  >
+                    {`ROOM · ${ROOM_LABEL(openProject.title).toUpperCase()}`}
+                    {openWing ? ` · ${openWing.label}` : ''}
+                  </p>
+                  <h3 className="mt-1 text-xl normal-case tracking-normal text-[#e4f5ff]">
+                    {openProject.title}
+                  </h3>
+                  <p className="mt-1 text-sm text-[#9fc4da]">
+                    {openProject.tagline || openProject.description}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOpenTitle(null)}
+                  aria-label="Close room details"
+                  className="shrink-0 rounded-full border border-[#2c6a8f] px-2.5 py-0.5 text-lg leading-6 text-[#9fc4da] transition-colors hover:border-[#9fe6ff] hover:text-[#e4f5ff]"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="mt-3 space-y-2 text-sm leading-relaxed text-[#b9d7e8]">
+                {(openProject.moreInfo || openProject.description)
+                  .split('\n')
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {openProject.tags.slice(0, 5).map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-[#24506c] px-2 py-0.5 text-[11px] text-[#9fc4da]"
+                  >
+                    {tag}
+                  </span>
+                ))}
+                {openProject.year ? (
+                  <span className="rounded-full border border-[#24506c] px-2 py-0.5 text-[11px] text-[#9fc4da]">
+                    {openProject.year}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-medium">
+                <a
+                  href={`#project=${encodeURIComponent(projectSlug(openProject.title))}`}
+                  onClick={() => {
+                    // The hash may already hold this room, so nudge the shelf to open it again.
+                    const target = `#project=${encodeURIComponent(projectSlug(openProject.title))}`;
+                    if (window.location.hash === target) {
+                      window.dispatchEvent(new HashChangeEvent('hashchange'));
+                    }
+                  }}
+                  className="rounded-md px-3 py-1.5 text-[#081827]"
+                  style={{ background: openRoom.accent }}
+                >
+                  Full details
+                </a>
+                {openProject.liveUrl ? (
+                  <a
+                    href={openProject.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-md border border-[#2c6a8f] px-3 py-1.5 text-[#d7efff] transition-colors hover:border-[#9fe6ff]"
+                  >
+                    {openProject.type === 'tool' ? 'Open tool' : 'Open site'}
+                  </a>
+                ) : null}
+                {openProject.repoUrl ? (
+                  <a
+                    href={openProject.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-md border border-[#2c6a8f] px-3 py-1.5 text-[#d7efff] transition-colors hover:border-[#9fe6ff]"
+                  >
+                    Code
+                  </a>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
         </div>
         {/* phones get the same rooms as a list, so nothing needs a sideways scroll */}
         <div className="mt-8 space-y-6 lg:hidden">

@@ -103,7 +103,8 @@
 }
 
 .blueprint-room:hover .room-fill,
-a:hover .blueprint-room .room-fill {
+a:hover .blueprint-room .room-fill,
+.blueprint-room.is-open .room-fill {
   fill: rgba(47, 111, 152, 0.8);
 }
 

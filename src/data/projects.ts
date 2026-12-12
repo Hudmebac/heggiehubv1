@@ -461,6 +461,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'AppsGeyser',
     description: 'Build an Android app in the browser, then download the APK. No code.',
+    tagline: 'A phone app from a web page. No code.',
+    moreInfo:
+      'AppsGeyser turns an idea into a working Android app without code. You pick a template, add your content and build. The finished app downloads as an APK file, ready to install on a phone.\nI use it for quick tests: a page that needs a home screen icon, or a small tool that should work on a phone. The free plan is enough for that.',
     imageUrl: '/shots/tools-appsgeyser/01.jpg',
     imageHint: 'app builder android',
     tags: ['App Builder', 'No-Code', 'Android', 'Mobile'],
@@ -471,6 +474,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'Copilot',
     description: 'An AI assistant for code and everyday work, from Microsoft.',
+    tagline: 'A second pair of hands for code and documents.',
+    moreInfo:
+      'Microsoft Copilot is an AI assistant. It answers questions, writes and explains code, and drafts text. It works in the browser and inside Visual Studio Code, Word and Outlook.\nI use it to explain an unfamiliar function, to write a first draft of a component, and to check my own logic. It is fastest when I give it the exact file or the exact error.',
     imageUrl: '/shots/tools-copilot/01.jpg',
     imageHint: 'ai coding',
     tags: ['AI', 'Coding', 'Assistant', 'Productivity'],
@@ -481,6 +487,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'CopyCoder.ai',
     description: 'Turn a screenshot or a design into a prompt that an AI coding tool can build from.',
+    tagline: 'A screenshot becomes a prompt.',
+    moreInfo:
+      'CopyCoder.ai reads a screenshot or a design and writes a prompt for an AI coding tool. The prompt describes the layout, the sections and the style, so the build starts closer to the picture.\nI use it when a design comes as an image, because it saves the work of describing a whole page by hand.\nI could not reach the site when I last checked the screenshots, so this shot is older than the rest.',
     imageUrl: '/shots/tools-copycoder/01.jpg',
     imageHint: 'ai code',
     tags: ['AI', 'Code Generation', 'Developer Tool'],
@@ -491,6 +500,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'Dribbble',
     description: 'A design showcase: shots, portfolios and jobs.',
+    tagline: 'Where designers show their work.',
+    moreInfo:
+      'Dribbble is a design showcase. Designers post shots of screens, illustrations, type and branding, and anyone can browse them by tag or by colour.\nI use it for layout ideas before I start a page: how a pricing table sits, or how a dashboard groups its cards.\nThere is also a jobs board, and a paid Pro account for people who want to post work or find clients.',
     imageUrl: '/shots/tools-dribbble/01.jpg',
     imageHint: 'design community',
     tags: ['Design', 'Portfolio', 'Inspiration', 'UI/UX'],
@@ -501,6 +513,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'ElevenLabs',
     description: 'Text to speech, voice cloning and voice agents.',
+    tagline: 'Text becomes a natural voice.',
+    moreInfo:
+      'ElevenLabs turns written text into speech. You pick a voice, paste the script and get a clean audio file. Voice cloning makes a copy of a voice you have the right to use.\nI use it for short narration in games and videos, where recording a reader would take longer than building the page.',
     imageUrl: '/shots/tools-elevenlabs/01.jpg',
     imageHint: 'ai voice',
     tags: ['AI', 'Voice', 'TTS', 'Audio'],
@@ -511,6 +526,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'Firebase',
     description: 'A Backend-as-a-Service from Google: database, auth, storage, hosting and cloud functions.',
+    tagline: 'The backend, without the server.',
+    moreInfo:
+      'Firebase gives a web app the parts that usually need a server: a database, sign-in, file storage, hosting and cloud functions.\nFirestore keeps data in sync across devices, and Authentication handles email, Google and other sign-ins. Hosting serves the site from a global network.\nI reach for it when a small project needs saved data and a login, and I do not want to run anything.',
     imageUrl: '/shots/tools-firebase/01.jpg',
     imageHint: 'backend database',
     tags: ['Backend', 'BaaS', 'Google', 'Database', 'Cloud', 'Hosting'],
@@ -521,6 +539,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'Freebuff',
     description: 'An AI coding agent that reads the project, edits files, runs commands and checks the result.',
+    tagline: 'An agent that reads, edits and checks.',
+    moreInfo:
+      'Freebuff is an AI coding agent. It reads the project, edits the files, runs commands and checks the result, all from a chat.\nIt keeps the work on a git branch, so a change can be reviewed before it lands. I use it for the long jobs: a layout rewrite, a data pass, or a batch of screenshots.\nIt runs in the cloud, so my own machine stays free while it works.',
     imageUrl: '/shots/tools-freebuff/01.jpg',
     imageHint: 'ai coding agent',
     tags: ['AI', 'Coding', 'Agent', 'Development'],
@@ -531,6 +552,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'Gencraft',
     description: 'An AI image generator: write a prompt and get art, a photo or an edit.',
+    tagline: 'Art from a written prompt.',
+    moreInfo:
+      'Gencraft makes images from text. You write what you want, pick a style, and it returns a set of pictures. You can also edit an existing image or extend it.\nI use it for placeholders and mood boards, before I ask anyone to draw the real thing.',
     imageUrl: '/shots/tools-gencraft/01.jpg',
     imageHint: 'ai creative',
     tags: ['AI', 'Images', 'Art', 'Content Generation'],
@@ -541,6 +565,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'GitHub',
     description: 'Git hosting, pull requests and Actions, plus your public profile.',
+    tagline: 'Where the code lives.',
+    moreInfo:
+      'GitHub stores code in git repositories, with pull requests, issues, reviews and Actions for automated builds and tests. It also hosts a public profile, which is how most of my work is found.\nEvery project on this site has a repository there. A push to the main branch starts the deploy.',
     imageUrl: '/shots/tools-github/01.jpg',
     imageHint: 'version control collaboration',
     tags: ['Development', 'Version Control', 'Collaboration', 'Open Source'],
@@ -551,6 +578,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'Google AI Studio',
     description: 'A browser workbench for the Gemini API: try a prompt, then take the code.',
+    tagline: 'A workbench for prompts.',
+    moreInfo:
+      'Google AI Studio is a browser workbench for the Gemini models. You write a prompt, set the model and the temperature, and see the answer at once. When the prompt is right, it gives you the code to call it from an app.\nI use it to test a prompt before it goes into a project.',
     imageUrl: '/shots/tools-aistudio/01.jpg',
     imageHint: 'ai generative',
     tags: ['AI', 'Gemini', 'Development', 'Google'],
@@ -561,6 +591,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'Hedra',
     description: 'An AI studio for video and character generation.',
+    tagline: 'A face and a voice, in motion.',
+    moreInfo:
+      'Hedra makes short videos of a character that speaks and moves. You give it a face or an image and a voice track, and it animates the mouth and the head to match the sound.\nI use it for short character clips, where a full 3D animation would take too long.',
     imageUrl: '/shots/tools-hedra/01.jpg',
     imageHint: 'ai visual',
     tags: ['AI', 'Video', 'Characters', 'Generation'],
@@ -571,8 +604,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'Lucide Icons',
     description: 'A clean open-source icon set, over 1,000 icons, free to use.',
+    tagline: 'One thousand clean icons, free to use.',
     moreInfo:
-      'Lucide is an open-source icon library with more than 1,000 simply drawn, pixel-perfect icons. It is maintained by a community and ships for React, Vue, Svelte and plain SVG.',
+      'Lucide is an open-source icon library with more than 1,000 simply drawn, pixel-perfect icons. It is maintained by a community and ships for React, Vue, Svelte and plain SVG.\nThe icons share one stroke weight and one grid, so a page stays even when the icons come from different sets. This site uses them for the card and button symbols.\nIt is free for commercial use under the ISC licence.',
     imageUrl: '/shots/tools-lucide/01.jpg',
     imageHint: 'icons toolkit',
     tags: ['Icons', 'UI', 'Development', 'Open Source', 'SVG'],
@@ -583,6 +617,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'Mureka.ai',
     description: 'An AI music generator: write a song, pick a voice, download the track.',
+    tagline: 'A song, written and sung.',
+    moreInfo:
+      'Mureka.ai writes music from a description. You set the style, the mood and the lyrics, and it returns a finished track with vocals and backing.\nI use it for game themes. It is quick for a first idea, and the paid plans give longer tracks and commercial rights.',
     imageUrl: '/shots/tools-mureka/01.jpg',
     imageHint: 'ai music',
     tags: ['AI', 'Music', 'Audio', 'Generation'],
@@ -593,6 +630,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'Netlify',
     description: 'Host a site, connect a repo and deploy on every push.',
+    tagline: 'Push, then it is live.',
+    moreInfo:
+      'Netlify hosts a site from a git repository. Each push builds the site and puts it live, and every pull request gets its own preview address.\nIt also runs small serverless functions, and handles forms, redirects and HTTPS. Most of the sites on this page are deployed here.',
     imageUrl: '/shots/tools-netlify/01.jpg',
     imageHint: 'hosting deployment',
     tags: ['Hosting', 'Deployment', 'CI/CD', 'Serverless'],
@@ -603,6 +643,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'Suno',
     description: 'Make a song from a written prompt: lyrics, vocals and backing track.',
+    tagline: 'Type a song, hear it back.',
+    moreInfo:
+      'Suno makes a song from a written prompt: style, mood and lyrics. It returns a track with vocals and instruments in a few minutes.\nI use it for game music and short jingles. Longer tracks and commercial use need a paid plan.',
     imageUrl: '/shots/tools-suno/01.jpg',
     imageHint: 'ai music',
     tags: ['AI', 'Music', 'Audio', 'Creative'],
@@ -613,6 +656,9 @@ export const allTheProjects: Project[] = [
   {
     title: 'Unsplash',
     description: 'Free photos you can use, under a licence that needs no payment.',
+    tagline: 'Free photos, no fee.',
+    moreInfo:
+      'Unsplash is a library of free photographs, under a licence that allows commercial use with no payment. You can search by subject, colour or orientation.\nI use it for backgrounds and article images. Credit is not required, but I add it when the page shows the photographer.',
     imageUrl: '/shots/tools-unsplash/01.jpg',
     imageHint: 'photos images',
     tags: ['Photography', 'Images', 'Stock Photos', 'Free'],
