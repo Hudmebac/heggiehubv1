@@ -31,6 +31,7 @@ import {
   Flag,
   Gamepad2,
   Orbit,
+  Swords,
   Flame,
   FileSearch,
   Bot,
@@ -437,6 +438,25 @@ export const allTheProjects: Project[] = [
     icon: Orbit,
   },
 
+  {
+    title: 'Guardians of Arcana',
+    description:
+      'A low-poly fantasy action game: cross the Whispering Forest, fuse fire and storm, and wake the Guardian of Earth.',
+    tagline: 'Six Guardians hold the world together. One is dreaming badly.',
+    moreInfo:
+      'Guardians of Arcana is a third-person action-adventure in a low-poly forest. You are the first mage to answer the wood in a hundred years: walk the trees, cleanse three corruption blooms and open the Sanctum Gate.\nFire and storm are two attunements. You cast each on its own key, fuse them into Firestorm, and train both ranks between fights. Elder Maren sets the chapter, the map shows what is sealed and open, and Terragorn waits at the sanctum gate.\nEvery shape, texture, sound and note is made in code, so the game loads no image, model or audio file. It plays in a desktop browser with a mouse and keyboard, and it saves your progress.',
+    imageUrl: '/shots/guardians-of-arcana/01.jpg',
+    imageHint: 'low poly fantasy game',
+    tags: ['Game', '3D', 'Fantasy', 'Action', 'WebGL'],
+    kind: 'Game',
+    room: 'Sanctum Gate',
+    year: 2026,
+    repoUrl: 'https://github.com/Hudmebac/arcana',
+    liveUrl: 'https://guardiansofarcana.netlify.app/',
+    type: 'feature',
+    icon: Swords,
+  },
+
   // Useful Tools
   {
     title: 'AppsGeyser',
@@ -625,6 +645,7 @@ const shotCounts: Record<string, number> = {
   'Zany Arcade Company': 5,
   ZoomZac: 3,
   'Helix Space': 5,
+  'Guardians of Arcana': 5,
   AppsGeyser: 1,
   Copilot: 3,
   'CopyCoder.ai': 1,
@@ -664,6 +685,7 @@ const shotSlugs: Record<string, string> = {
   'Zany Arcade Company': 'zany-arcade',
   ZoomZac: 'zoomzac',
   'Helix Space': 'helix-space',
+  'Guardians of Arcana': 'guardians-of-arcana',
   AppsGeyser: 'tools-appsgeyser',
   Copilot: 'tools-copilot',
   'CopyCoder.ai': 'tools-copycoder',
