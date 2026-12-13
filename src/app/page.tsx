@@ -2,6 +2,7 @@ import { Header } from '@/components/header';
 import { HeroSection } from '@/components/hero-section';
 import { OfficeBlueprint } from '@/components/office-blueprint';
 import { ProjectShelf } from '@/components/project-shelf';
+import { BioSection } from '@/components/bio-section';
 import { Footer } from '@/components/footer';
 import { getEntries } from '@/lib/project-store';
 import { seedEntries, toProject } from '@/lib/entries';
@@ -28,6 +29,7 @@ export default async function Home() {
         <HeroSection projects={projects} />
         <OfficeBlueprint projects={projects} />
         <ProjectShelf projects={projects} />
+        <BioSection />
       </main>
       <Footer />
     </div>
