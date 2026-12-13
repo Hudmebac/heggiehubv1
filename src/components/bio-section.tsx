@@ -223,7 +223,11 @@ export function BioSection() {
               </div>
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-                <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Choose a note">
+                <div
+                  className="grid w-full grid-cols-4 justify-items-center gap-1 sm:flex sm:w-auto sm:flex-wrap sm:items-center"
+                  role="group"
+                  aria-label="Choose a note"
+                >
                   {notes.map((item, itemIndex) => (
                     <button
                       key={item.project}
@@ -242,7 +246,7 @@ export function BioSection() {
                   ))}
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="ml-auto flex items-center gap-1">
                   <span className="mr-1 text-xs tabular-nums text-muted-foreground">
                     {index + 1} / {notes.length}
                   </span>
