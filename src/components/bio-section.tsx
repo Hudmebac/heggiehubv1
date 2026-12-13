@@ -94,6 +94,10 @@ const ROTATION_MS = 20000;
 
 export function BioSection() {
   const [index, setIndex] = useState(0);
+  // True while a mouse is over the block or a keyboard has focus in it.
+  const [paused, setPaused] = useState(false);
+  // A phone cannot hover, so it never holds the timer with a hover.
+  const [canHover, setCanHover] = useState(false);
   // The reader can stop the timer for good with the button. A phone has no hover.
   const [stopped, setStopped] = useState(false);
   // null until the system setting is read, so no timer starts on the first paint.
@@ -107,22 +111,32 @@ export function BioSection() {
     setIndex((current) => (current - 1 + notes.length) % notes.length);
   }, []);
 
-  // Follow the system setting for less motion.
+  // Follow the system setting for less motion, and note if this device can hover.
   useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReduceMotion(query.matches);
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const hover = window.matchMedia('(hover: hover)');
+    const update = () => {
+      setReduceMotion(motion.matches);
+      setCanHover(hover.matches);
+    };
     update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
+    motion.addEventListener('change', update);
+    hover.addEventListener('change', update);
+    return () => {
+      motion.removeEventListener('change', update);
+      hover.removeEventListener('change', update);
+    };
   }, []);
 
-  // Show a new note on a timer. The reader can stop it with the pause button.
+  // Show a new note on a timer. The reader can stop it with the pause button,
+  // and it holds while the pointer or the keyboard is on the block. The count
+  // restarts after any change, so a note the reader picks stays for a full turn.
   // It never starts when the system asks for less motion.
   useEffect(() => {
-    if (stopped || reduceMotion !== false) return;
+    if (paused || stopped || reduceMotion !== false) return;
     const timer = setInterval(next, ROTATION_MS);
     return () => clearInterval(timer);
-  }, [stopped, reduceMotion, next]);
+  }, [index, paused, stopped, reduceMotion, next]);
 
   const note = notes[index];
 
@@ -180,6 +194,18 @@ export function BioSection() {
 
             <div
               className="rounded-lg border border-dashed p-5"
+              onPointerEnter={(event) => {
+                if (canHover && event.pointerType === 'mouse') setPaused(true);
+              }}
+              onPointerLeave={() => setPaused(false)}
+              onFocusCapture={() => {
+                // Hold for a reader on a keyboard, but not after a tap.
+                // The check waits a frame, so the browser has set focus-visible.
+                requestAnimationFrame(() => {
+                  if (document.activeElement?.matches(':focus-visible')) setPaused(true);
+                });
+              }}
+              onBlurCapture={() => setPaused(false)}
               onKeyDown={(event) => {
                 if (event.key === 'ArrowRight') {
                   event.preventDefault();
@@ -202,7 +228,9 @@ export function BioSection() {
                   ? ''
                   : reduceMotion || stopped
                     ? 'Auto-change is off'
-                    : `Changes every ${ROTATION_MS / 1000} seconds`}
+                    : paused
+                      ? 'On hold while you read'
+                      : `Changes every ${ROTATION_MS / 1000} seconds`}
               </p>
 
               <div aria-live="polite" className="mt-4">
