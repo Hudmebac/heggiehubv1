@@ -9,9 +9,28 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 
 // Three short facts. Keep them true and keep them short.
 const facts = [
-  { label: 'Role', value: 'Senior Technical Product Manager' },
-  { label: 'In tech', value: 'Many years in IT' },
-  { label: 'Way of working', value: 'Plan it, then build it' },
+  { label: 'By day', value: 'Senior Technical Product Manager' },
+  { label: 'Here', value: 'A hobby and a learning log' },
+  { label: 'Built with', value: 'My son Zac, and AI tools' },
+];
+
+// The short version of the story: where it started, where it is, where it goes.
+const arc = [
+  {
+    label: 'Then',
+    title: 'Small pages, built by hand.',
+    body: 'HeggieHub started several years ago, when AI tools could do very little. The early learning was the point: one small page at a time, then a fix, then another page.',
+  },
+  {
+    label: 'Now',
+    title: 'AI writes, I check.',
+    body: 'I plan the work and ask an AI tool for a build. Then I test it: the links, the numbers, the small screens. Zac picks the stories, the races and the songs.',
+  },
+  {
+    label: 'Next',
+    title: 'Keep up as it moves.',
+    body: 'AI changes fast, and that is the part I find most interesting. This site is the record of what I try, and the reason I keep learning.',
+  },
 ];
 
 // One lesson per project. Each line is a note from the build, not a boast.
@@ -78,20 +97,30 @@ export function BioSection() {
         <Card className="border border-border shadow-lg">
           <CardHeader>
             <CardTitle className="mb-2 text-3xl">About Craig</CardTitle>
-            <CardDescription>A learning log: what I do, and the note each build left behind.</CardDescription>
+            <CardDescription>A hobby, a learning project, and a thing I build with my son.</CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-8">
             <div className="space-y-4 text-lg leading-relaxed">
               <p>
-                I am Craig Heggie. I work as a Senior Technical Product Manager, and I have spent
-                many years in IT. I plan the work, then I build a working version of it. This page
-                is my log of the second part.
+                I am Craig Heggie. By day I am a Senior Technical Product Manager, with many years
+                in IT. This site is not my job. It is a hobby, a way to learn, and something I build
+                with my son Zac.
               </p>
               <p className="text-muted-foreground">
-                HeggieHub holds the builds that came out of that. I make them with AI tools, then
-                check each one by hand: the links, the numbers, the small screens. Some work well.
-                All of them taught me something, and the notes below are the proof.
+                HeggieHub started several years ago. At that time AI tools could not do much, so I
+                built each page and each game by hand. That early work mattered. It showed me what a
+                clear instruction needs, where AI still fails, and how to test the result.
+              </p>
+              <p className="text-muted-foreground">
+                Now AI does much of the typing. I plan the work, ask for a build, then check it by
+                hand. Zac picks the stories, the racers and the songs. When he says a game is
+                boring, we change it. That is the best part of the whole thing.
+              </p>
+              <p className="text-muted-foreground">
+                The part that keeps me here is what comes next. AI gets better each year, and this
+                site is how I keep up. Some builds work well. All of them taught me something, and
+                the notes below are the proof.
               </p>
             </div>
 
@@ -103,6 +132,16 @@ export function BioSection() {
                 </div>
               ))}
             </dl>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              {arc.map((step) => (
+                <div key={step.label} className="rounded-lg border bg-card/60 px-4 py-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-accent">{step.label}</p>
+                  <p className="mt-1 font-semibold">{step.title}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
+                </div>
+              ))}
+            </div>
 
             <div
               className="rounded-lg border border-dashed p-5"
@@ -135,10 +174,12 @@ export function BioSection() {
           </CardContent>
 
           <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t pt-6">
-            <p className="text-sm text-muted-foreground">Every project is free to open. No account needed.</p>
+            <p className="text-sm text-muted-foreground">
+              Nothing here is sold. Every project is free to open, and no account is needed.
+            </p>
             <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
               <Link href="/#shelf">
-                Browse the shelf
+                Open the shelf
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
