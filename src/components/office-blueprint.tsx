@@ -285,8 +285,8 @@ function Sprite({ palette }: { palette: Route['palette'] }) {
   );
 }
 
-// The mark on the details button: a monitor with code, a browser window with a
-// picture, and a gear. It is drawn, so it stays sharp at any size.
+// The mark on the details button: an eye inside four corner brackets, like a
+// viewfinder. It is drawn with lines, so it stays sharp at any size.
 function DetailsGlyph({
   x,
   y,
@@ -306,23 +306,16 @@ function DetailsGlyph({
       transform={`translate(${x - size / 2} ${y - size / 2}) scale(${s})`}
       fill="none"
       stroke={color}
-      strokeWidth={1.7}
+      strokeWidth={1.8}
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {/* gear */}
-      <circle cx={18.4} cy={5.4} r={2.5} />
-      <path d="M18.4 1.3v1.3M18.4 8.2v1.3M14.3 5.4h1.3M21.2 5.4h1.3M15.5 2.5l.9.9M20.4 7.4l.9.9M21.3 2.5l-.9.9M16.4 7.4l-.9.9" />
-      {/* monitor with code */}
-      <rect x={1.6} y={5} width={11.2} height={8.8} rx={1.2} />
-      <path d="M7.4 8.8l-1.7 1.6 1.7 1.6M9.4 8.2l-1.2 4.2" />
-      <path d="M5.2 16.8h4.2M7.3 13.8v3" />
-      {/* browser window with a picture */}
-      <rect x={10.6} y={11.2} width={10.4} height={8.6} rx={1.2} fill={backColor} />
-      <path d="M10.6 13.9h10.4" />
-      <circle cx={12.5} cy={12.55} r={0.4} fill={color} stroke="none" />
-      <circle cx={14.3} cy={12.55} r={0.4} fill={color} stroke="none" />
-      <path d="M12.4 16.1l2.7 2.5M15.1 16.1l-2.7 2.5" />
+      {/* corner brackets */}
+      <path d="M1.9 6.4V1.9h4.5M17.6 1.9h4.5v4.5M22.1 17.6v4.5h-4.5M6.4 22.1H1.9v-4.5" strokeWidth={2.4} />
+      {/* eye */}
+      <path d="M3 12Q12 4.2 21 12Q12 19.8 3 12Z" fill={backColor} strokeWidth={1.6} />
+      {/* pupil */}
+      <circle cx={12} cy={12} r={3.9} fill={color} stroke="none" />
     </g>
   );
 }
@@ -744,9 +737,9 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
 
               if (!project) return <g key={room.title}>{body}</g>;
 
-              // Keep the details dot away from the door: each room puts its door on one side.
-              const dotX = room.door === 'e' ? room.x + 15 : room.x + room.w - 15;
-              const dotY = room.door === 'n' ? room.y + room.h - 16 : room.y + 16;
+              // Keep the details mark away from the door: each room puts its door on one side.
+              const dotX = room.door === 'e' ? room.x + 17 : room.x + room.w - 17;
+              const dotY = room.door === 'n' ? room.y + room.h - 18 : room.y + 18;
 
               const details = (
                 <a
@@ -762,7 +755,7 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
                     <circle
                       cx={dotX}
                       cy={dotY}
-                      r={9}
+                      r={12}
                       fill={isOpen ? room.accent : '#0b1f31'}
                       stroke={room.accent}
                       strokeOpacity={0.8}
@@ -770,7 +763,7 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
                     <DetailsGlyph
                       x={dotX}
                       y={dotY}
-                      size={14}
+                      size={19}
                       color={isOpen ? '#081827' : room.accent}
                       backColor={isOpen ? room.accent : '#0b1f31'}
                     />
@@ -838,10 +831,10 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
                     WINDOW
                   </text>
                 </g>
-                <g transform="translate(250 12)">
-                  <circle cx={0} cy={-2} r={9} fill="none" stroke="#9fc4da" strokeWidth={1.2} />
-                  <DetailsGlyph x={0} y={-2} size={14} color="#9fc4da" backColor="#081827" />
-                  <text x={16} y={4} fill="#9fc4da" fontSize={9} letterSpacing={1.2}>
+                <g transform="translate(248 12)">
+                  <circle cx={0} cy={-2} r={12} fill="none" stroke="#9fc4da" strokeWidth={1.2} />
+                  <DetailsGlyph x={0} y={-2} size={19} color="#9fc4da" backColor="#081827" />
+                  <text x={20} y={4} fill="#9fc4da" fontSize={9} letterSpacing={1.2}>
                     DETAILS
                   </text>
                 </g>
