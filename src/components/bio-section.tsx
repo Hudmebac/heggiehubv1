@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, NotebookPen } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, NotebookPen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -33,39 +33,57 @@ const arc = [
   },
 ];
 
-// One lesson per project. Each line is a note from the build, not a boast.
+// One lesson per build. `tag` says what kind of work it was.
 const notes = [
   {
+    tag: 'Evidence',
     project: 'Helios Energy Intelligence',
     lesson: 'A number needs a date.',
     body: 'I held each claim against a primary source and put the date beside it. A range is more honest than one flattering figure.',
+    href: 'https://heliosuk.netlify.app/',
   },
   {
+    tag: 'With Zac',
     project: 'Emberglow',
     lesson: 'Build with the reader in the room.',
     body: 'Zac was eight when it started. He picked the story and the songs. For a young reader, sound and colour did more than long text.',
+    href: 'https://emberglow.netlify.app/',
   },
   {
+    tag: 'Method',
+    project: 'Every build',
+    lesson: 'Ask for a build, then test it.',
+    body: 'AI can write a page in minutes. It cannot tell you that a link is dead, or that a table does not fit a phone. I test each build by hand before it goes live.',
+  },
+  {
+    tag: 'Scope',
     project: 'HEGGIE:Space Game',
     lesson: 'Depth needs an easy door.',
     body: 'The game carries banks, loans and insurance. On the hard setting that depth hides the fun, so the easy setting is the front door.',
+    href: 'https://heggiegame.netlify.app/captain',
   },
   {
+    tag: 'Structure',
     project: 'Zany Arcade Company',
     lesson: 'One studio, many small parts.',
     body: 'Games, books and a calm toolkit sit on one site. Clear sections stop it from turning into a cupboard.',
+    href: 'https://zacarcade.netlify.app/',
   },
   {
+    tag: 'With Zac',
     project: 'ZoomZac',
     lesson: 'Small hands come first.',
     body: 'Touch controls were not a nice extra for a game built for young drivers. They were the main way to play.',
+    href: 'https://zoomzac.netlify.app/',
   },
   {
+    tag: 'Testing',
     project: 'HeggieHub admin',
     lesson: 'A save must say when it fails.',
     body: 'The admin page now shows a clear warning the moment a save does not stick. A silent failure is the worst kind.',
   },
   {
+    tag: 'Design',
     project: 'The floor plan',
     lesson: 'A small picture beats a word.',
     body: 'The details mark is an eye in a frame. It fits a room corner where a label would not, and it stays sharp at any size.',
@@ -80,6 +98,10 @@ export function BioSection() {
 
   const next = useCallback(() => {
     setIndex((current) => (current + 1) % notes.length);
+  }, []);
+
+  const previous = useCallback(() => {
+    setIndex((current) => (current - 1 + notes.length) % notes.length);
   }, []);
 
   // Show a new note on a timer. Pause while the reader points at it.
@@ -149,27 +171,80 @@ export function BioSection() {
               onMouseLeave={() => setPaused(false)}
               onFocusCapture={() => setPaused(true)}
               onBlurCapture={() => setPaused(false)}
+              onKeyDown={(event) => {
+                if (event.key === 'ArrowRight') {
+                  event.preventDefault();
+                  next();
+                }
+                if (event.key === 'ArrowLeft') {
+                  event.preventDefault();
+                  previous();
+                }
+              }}
             >
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <NotebookPen className="h-4 w-4 text-accent" />
                   Notes from the bench
                 </p>
-                <span className="text-xs tabular-nums text-muted-foreground">
-                  {index + 1} of {notes.length}
-                </span>
+                <p className="text-xs text-muted-foreground" aria-hidden="true">
+                  {paused ? 'Paused' : `Changes every ${ROTATION_MS / 1000} seconds`}
+                </p>
               </div>
 
-              <p className="mt-4 text-xs uppercase tracking-wider text-accent">{note.project}</p>
-              <p className="mt-1 text-xl font-semibold">{note.lesson}</p>
-              <p className="mt-2 min-h-[4.5rem] leading-relaxed text-muted-foreground">{note.body}</p>
+              <div aria-live="polite" className="mt-4">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="rounded-full bg-accent/15 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-accent">
+                    {note.tag}
+                  </span>
+                  <span className="text-xs uppercase tracking-wider text-muted-foreground">{note.project}</span>
+                </div>
 
-              <div className="mt-2 flex justify-end">
-                <Button variant="ghost" size="sm" onClick={next} title="Show the next note">
-                  Next note
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
+                <p className="mt-2 text-xl font-semibold">{note.lesson}</p>
+                <p className="mt-2 min-h-[5.5rem] leading-relaxed text-muted-foreground">{note.body}</p>
               </div>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+                <div className="flex items-center gap-1" role="group" aria-label="Choose a note">
+                  {notes.map((item, itemIndex) => (
+                    <button
+                      key={item.project}
+                      type="button"
+                      onClick={() => setIndex(itemIndex)}
+                      aria-label={`Show note ${itemIndex + 1}: ${item.lesson}`}
+                      aria-current={itemIndex === index ? 'true' : undefined}
+                      className={`h-2.5 rounded-full transition-all ${
+                        itemIndex === index ? 'w-6 bg-accent' : 'w-2.5 bg-muted-foreground/30 hover:bg-muted-foreground/60'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1">
+                  <span className="mr-1 text-xs tabular-nums text-muted-foreground">
+                    {index + 1} / {notes.length}
+                  </span>
+                  <Button variant="ghost" size="icon" onClick={previous} title="Previous note" aria-label="Previous note">
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  <Button variant="ghost" size="icon" onClick={next} title="Next note" aria-label="Next note">
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              {'href' in note && note.href ? (
+                <a
+                  href={note.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-accent hover:underline"
+                >
+                  See the build
+                  <ArrowUpRight className="h-4 w-4" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              ) : null}
             </div>
           </CardContent>
 
