@@ -285,6 +285,48 @@ function Sprite({ palette }: { palette: Route['palette'] }) {
   );
 }
 
+// The mark on the details button: a monitor with code, a browser window with a
+// picture, and a gear. It is drawn, so it stays sharp at any size.
+function DetailsGlyph({
+  x,
+  y,
+  size,
+  color,
+  backColor,
+}: {
+  x: number;
+  y: number;
+  size: number;
+  color: string;
+  backColor: string;
+}) {
+  const s = size / 24;
+  return (
+    <g
+      transform={`translate(${x - size / 2} ${y - size / 2}) scale(${s})`}
+      fill="none"
+      stroke={color}
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {/* gear */}
+      <circle cx={18.4} cy={5.4} r={2.5} />
+      <path d="M18.4 1.3v1.3M18.4 8.2v1.3M14.3 5.4h1.3M21.2 5.4h1.3M15.5 2.5l.9.9M20.4 7.4l.9.9M21.3 2.5l-.9.9M16.4 7.4l-.9.9" />
+      {/* monitor with code */}
+      <rect x={1.6} y={5} width={11.2} height={8.8} rx={1.2} />
+      <path d="M7.4 8.8l-1.7 1.6 1.7 1.6M9.4 8.2l-1.2 4.2" />
+      <path d="M5.2 16.8h4.2M7.3 13.8v3" />
+      {/* browser window with a picture */}
+      <rect x={10.6} y={11.2} width={10.4} height={8.6} rx={1.2} fill={backColor} />
+      <path d="M10.6 13.9h10.4" />
+      <circle cx={12.5} cy={12.55} r={0.4} fill={color} stroke="none" />
+      <circle cx={14.3} cy={12.55} r={0.4} fill={color} stroke="none" />
+      <path d="M12.4 16.1l2.7 2.5M15.1 16.1l-2.7 2.5" />
+    </g>
+  );
+}
+
 function Door({ room }: { room: Room }) {
   const { x, y, w, h, door, accent } = room;
   const gap = 34;
@@ -466,7 +508,8 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
           <p className="mt-3 text-muted-foreground">
             Four departments on one floor. Each room is one project, with a door onto the corridor
             and windows where the room meets an outside wall. Open a room to visit the project. The
-            small details dot opens a short note under the plan, with a link to the full entry.
+            small picture in the corner of a room opens a short note under the plan, with a link to
+            the full entry.
           </p>
         </div>
 
@@ -719,22 +762,18 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
                     <circle
                       cx={dotX}
                       cy={dotY}
-                      r={7.5}
+                      r={9}
                       fill={isOpen ? room.accent : '#0b1f31'}
                       stroke={room.accent}
                       strokeOpacity={0.8}
                     />
-                    <text
+                    <DetailsGlyph
                       x={dotX}
-                      y={dotY + 4}
-                      textAnchor="middle"
-                      fill={isOpen ? '#081827' : room.accent}
-                      fontSize={10}
-                      fontWeight={700}
-                      fontStyle="italic"
-                    >
-                      i
-                    </text>
+                      y={dotY}
+                      size={14}
+                      color={isOpen ? '#081827' : room.accent}
+                      backColor={isOpen ? room.accent : '#0b1f31'}
+                    />
                   </g>
                 </a>
               );
@@ -800,10 +839,8 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
                   </text>
                 </g>
                 <g transform="translate(250 12)">
-                  <circle cx={0} cy={-2} r={7} fill="none" stroke="#9fc4da" strokeWidth={1.2} />
-                  <text x={0} y={1.5} textAnchor="middle" fill="#9fc4da" fontSize={8} fontStyle="italic">
-                    i
-                  </text>
+                  <circle cx={0} cy={-2} r={9} fill="none" stroke="#9fc4da" strokeWidth={1.2} />
+                  <DetailsGlyph x={0} y={-2} size={14} color="#9fc4da" backColor="#081827" />
                   <text x={16} y={4} fill="#9fc4da" fontSize={9} letterSpacing={1.2}>
                     DETAILS
                   </text>
