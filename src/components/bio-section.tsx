@@ -95,6 +95,7 @@ const ROTATION_MS = 20000;
 export function BioSection() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
 
   const next = useCallback(() => {
     setIndex((current) => (current + 1) % notes.length);
@@ -104,12 +105,22 @@ export function BioSection() {
     setIndex((current) => (current - 1 + notes.length) % notes.length);
   }, []);
 
-  // Show a new note on a timer. Pause while the reader points at it.
+  // Follow the system setting for less motion.
   useEffect(() => {
-    if (paused) return;
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduceMotion(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  // Show a new note on a timer. Pause while the reader points at it, and stop
+  // for good when the system asks for less motion.
+  useEffect(() => {
+    if (paused || reduceMotion) return;
     const timer = setInterval(next, ROTATION_MS);
     return () => clearInterval(timer);
-  }, [paused, next]);
+  }, [paused, reduceMotion, next]);
 
   const note = notes[index];
 
@@ -188,7 +199,11 @@ export function BioSection() {
                   Notes from the bench
                 </p>
                 <p className="text-xs text-muted-foreground" aria-hidden="true">
-                  {paused ? 'Paused' : `Changes every ${ROTATION_MS / 1000} seconds`}
+                  {reduceMotion
+                    ? 'Auto-change is off'
+                    : paused
+                      ? 'Paused'
+                      : `Changes every ${ROTATION_MS / 1000} seconds`}
                 </p>
               </div>
 
@@ -205,7 +220,7 @@ export function BioSection() {
               </div>
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-                <div className="flex items-center gap-1" role="group" aria-label="Choose a note">
+                <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Choose a note">
                   {notes.map((item, itemIndex) => (
                     <button
                       key={item.project}
@@ -213,10 +228,14 @@ export function BioSection() {
                       onClick={() => setIndex(itemIndex)}
                       aria-label={`Show note ${itemIndex + 1}: ${item.lesson}`}
                       aria-current={itemIndex === index ? 'true' : undefined}
-                      className={`h-2.5 rounded-full transition-all ${
-                        itemIndex === index ? 'w-6 bg-accent' : 'w-2.5 bg-muted-foreground/30 hover:bg-muted-foreground/60'
-                      }`}
-                    />
+                      className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <span
+                        className={`h-2.5 rounded-full transition-all ${
+                          itemIndex === index ? 'w-6 bg-accent' : 'w-2.5 bg-muted-foreground/30'
+                        }`}
+                      />
+                    </button>
                   ))}
                 </div>
 

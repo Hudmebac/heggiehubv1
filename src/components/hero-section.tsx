@@ -24,8 +24,8 @@ export function HeroSection({ projects }: { projects: Project[] }) {
         <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl">HeggieHub</h1>
 
         <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-          A working shelf of games, apps and experiments. I build them with AI tools, check
-          them by hand, and put each one live in the browser.
+          A working shelf of games, apps and experiments. The ideas are mine. AI is a tool
+          that helps me build them, and I test each one before it goes live.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

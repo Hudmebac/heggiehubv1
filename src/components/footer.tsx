@@ -37,8 +37,8 @@ export function Footer() {
           <div>
             <p className="text-lg font-bold uppercase tracking-wider">HeggieHub</p>
             <p className="mt-3 text-sm text-muted-foreground">
-              A personal shelf of games, apps and experiments by Craig Heggie. Built with AI
-              tools, checked by hand.
+              A personal shelf of games, apps and experiments by Craig Heggie. The ideas are
+              mine. AI is a tool I use, a kind of extension to my ideas.
             </p>
           </div>
 
