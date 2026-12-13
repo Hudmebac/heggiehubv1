@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, NotebookPen } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, NotebookPen, Pause, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -94,7 +94,8 @@ const ROTATION_MS = 20000;
 
 export function BioSection() {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  // The reader can stop the timer for good with the button. A phone has no hover.
+  const [stopped, setStopped] = useState(false);
   // null until the system setting is read, so no timer starts on the first paint.
   const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
 
@@ -115,13 +116,13 @@ export function BioSection() {
     return () => query.removeEventListener('change', update);
   }, []);
 
-  // Show a new note on a timer. Pause while the reader points at it, and stop
-  // for good when the system asks for less motion.
+  // Show a new note on a timer. The reader can stop it with the pause button.
+  // It never starts when the system asks for less motion.
   useEffect(() => {
-    if (paused || reduceMotion !== false) return;
+    if (stopped || reduceMotion !== false) return;
     const timer = setInterval(next, ROTATION_MS);
     return () => clearInterval(timer);
-  }, [paused, reduceMotion, next]);
+  }, [stopped, reduceMotion, next]);
 
   const note = notes[index];
 
@@ -179,10 +180,6 @@ export function BioSection() {
 
             <div
               className="rounded-lg border border-dashed p-5"
-              onMouseEnter={() => setPaused(true)}
-              onMouseLeave={() => setPaused(false)}
-              onFocusCapture={() => setPaused(true)}
-              onBlurCapture={() => setPaused(false)}
               onKeyDown={(event) => {
                 if (event.key === 'ArrowRight') {
                   event.preventDefault();
@@ -194,21 +191,19 @@ export function BioSection() {
                 }
               }}
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
                 <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <NotebookPen className="h-4 w-4 text-accent" />
                   Notes from the bench
                 </p>
-                <p className="text-xs text-muted-foreground" aria-hidden="true">
-                  {reduceMotion === null
-                    ? ''
-                    : reduceMotion
-                      ? 'Auto-change is off'
-                      : paused
-                        ? 'Paused'
-                        : `Changes every ${ROTATION_MS / 1000} seconds`}
-                </p>
               </div>
+              <p className="mt-1 min-h-4 text-xs text-muted-foreground" aria-hidden="true">
+                {reduceMotion === null
+                  ? ''
+                  : reduceMotion || stopped
+                    ? 'Auto-change is off'
+                    : `Changes every ${ROTATION_MS / 1000} seconds`}
+              </p>
 
               <div aria-live="polite" className="mt-4">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -250,6 +245,18 @@ export function BioSection() {
                   <span className="mr-1 text-xs tabular-nums text-muted-foreground">
                     {index + 1} / {notes.length}
                   </span>
+                  {reduceMotion === false ? (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setStopped((current) => !current)}
+                      title={stopped ? 'Start auto-change' : 'Pause auto-change'}
+                      aria-label={stopped ? 'Start auto-change' : 'Pause auto-change'}
+                      className="h-11 w-11"
+                    >
+                      {stopped ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                    </Button>
+                  ) : null}
                   <Button variant="ghost" size="icon" onClick={previous} title="Previous note" aria-label="Previous note">
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
