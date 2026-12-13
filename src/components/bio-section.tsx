@@ -95,7 +95,8 @@ const ROTATION_MS = 20000;
 export function BioSection() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  // null until the system setting is read, so no timer starts on the first paint.
+  const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
 
   const next = useCallback(() => {
     setIndex((current) => (current + 1) % notes.length);
@@ -117,7 +118,7 @@ export function BioSection() {
   // Show a new note on a timer. Pause while the reader points at it, and stop
   // for good when the system asks for less motion.
   useEffect(() => {
-    if (paused || reduceMotion) return;
+    if (paused || reduceMotion !== false) return;
     const timer = setInterval(next, ROTATION_MS);
     return () => clearInterval(timer);
   }, [paused, reduceMotion, next]);
@@ -199,11 +200,13 @@ export function BioSection() {
                   Notes from the bench
                 </p>
                 <p className="text-xs text-muted-foreground" aria-hidden="true">
-                  {reduceMotion
-                    ? 'Auto-change is off'
-                    : paused
-                      ? 'Paused'
-                      : `Changes every ${ROTATION_MS / 1000} seconds`}
+                  {reduceMotion === null
+                    ? ''
+                    : reduceMotion
+                      ? 'Auto-change is off'
+                      : paused
+                        ? 'Paused'
+                        : `Changes every ${ROTATION_MS / 1000} seconds`}
                 </p>
               </div>
 
