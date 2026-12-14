@@ -4,13 +4,11 @@ import { getAdminSecret } from '@/lib/project-store';
 
 // Two ways in: an email address and a short number. Both are kept as SHA-256
 // hashes, server side only, so neither value is in the code or in the browser.
-const EMAIL_HASH =
-  (process.env.ADMIN_EMAIL_HASH ||
-    '5938a33ed40863eb637961b21c453fdbcddc90b5229f968d1e0c6c3d139afaab').toLowerCase();
+// The hashes come from the environment. If an env value is missing, that way in
+// is closed, so a missing value never lets anyone sign in.
+const EMAIL_HASH = (process.env.ADMIN_EMAIL_HASH || '').trim().toLowerCase();
 
-const CODE_HASH =
-  (process.env.ADMIN_CODE_HASH ||
-    '1eabdd53b17d5882718eab37d7f7fc95aaa636af8236e8900f6f47296306ebf4').toLowerCase();
+const CODE_HASH = (process.env.ADMIN_CODE_HASH || '').trim().toLowerCase();
 
 const COOKIE_NAME = 'hub_admin';
 const COOKIE_MAX_AGE = 60 * 60 * 8;
@@ -26,9 +24,11 @@ const sameHash = (a: string, b: string) => {
 // Which way in the text matches, if any. The email shows the word DOBBER on the
 // admin page. The number only opens the page.
 export function signInKind(input: string): SignInKind {
-  const hash = createHash('sha256').update(input.trim().toLowerCase()).digest('hex');
-  if (sameHash(hash, EMAIL_HASH)) return 'email';
-  if (sameHash(hash, CODE_HASH)) return 'code';
+  const text = input.trim().toLowerCase();
+  if (!text) return null;
+  const hash = createHash('sha256').update(text).digest('hex');
+  if (EMAIL_HASH && sameHash(hash, EMAIL_HASH)) return 'email';
+  if (CODE_HASH && sameHash(hash, CODE_HASH)) return 'code';
   return null;
 }
 

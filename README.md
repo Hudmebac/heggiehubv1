@@ -113,6 +113,8 @@ The sign-in cookie is signed with a key that is made once and kept in the store.
 
 The admin page also keeps a signed token for the visit and sends it with each request. A page inside a frame can lose the cookie, and the token then keeps the page open. If the page still cannot open, it says so instead of returning to the login form with no message.
 
+Both values must be set in the environment. If a value is not set, that way in is closed, so the admin page cannot be opened with it.
+
 To use a different email, set `ADMIN_EMAIL_HASH` to the SHA-256 of the new address, lowercased. To change the number, set `ADMIN_CODE_HASH` to the SHA-256 of the new number:
 
 ```bash
