@@ -19,7 +19,10 @@ export async function GET(
     return new NextResponse('Not found', { status: 404 });
   }
 
-  return new NextResponse(bytes, {
+  // Copy into a plain ArrayBuffer so the body type is clear for the fetch types.
+  const body = new Uint8Array(bytes).buffer;
+
+  return new NextResponse(body, {
     headers: {
       'content-type': contentTypeFor(key),
       'cache-control': 'public, max-age=31536000, immutable',
