@@ -40,5 +40,5 @@ next-env.d.ts
 # Patch package
 /patches
 
-# Local admin store (development only)
+# Local data (development only)
 .data/

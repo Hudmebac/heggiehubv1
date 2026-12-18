@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from './theme-toggle';
 import { Button } from '@/components/ui/button';
-import { Github, Linkedin, Lock, Menu, Network, X } from 'lucide-react';
+import { Github, Linkedin, Menu, Network, X } from 'lucide-react';
 
 const navLinks = [
   { href: '/#office', label: 'Office' },
@@ -50,13 +50,6 @@ export function Header() {
             </a>
           </Button>
         </div>
-
-        <Button variant="ghost" size="icon" asChild>
-          <Link href="/admin" title="Admin login">
-            <Lock className="h-5 w-5" />
-            <span className="sr-only">Admin</span>
-          </Link>
-        </Button>
 
         <ThemeToggle />
 

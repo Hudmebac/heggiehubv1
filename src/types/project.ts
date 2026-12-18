@@ -1,6 +1,6 @@
 import type React from 'react';
 
-import type { EntrySection } from '@/types/entry';
+export type EntrySection = 'projects' | 'play-area' | 'tools';
 
 export interface Project {
   id?: string; // Stable id, kept when the title changes

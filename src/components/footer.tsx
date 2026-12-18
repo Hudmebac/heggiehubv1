@@ -21,7 +21,6 @@ const groups = [
   {
     title: 'The site',
     links: [
-      { href: '/admin', label: 'Admin' },
       { href: '/#about', label: 'About' },
     ],
   },

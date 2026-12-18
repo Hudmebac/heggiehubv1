@@ -1,21 +1,17 @@
 import { NextResponse } from 'next/server';
-import { getEntriesWithStatus } from '@/lib/project-store';
+import { allTheProjects } from '@/data/projects';
 
-export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-// A quick check of the site itself. It reports where the list comes from and
-// whether the store answered, so a slow store is visible without guessing.
-// It never shows entries, values or error text.
+// A quick check of the site itself. The project list comes from the code, so
+// this reports how many entries the site has.
 export async function GET() {
   const started = Date.now();
-  const { entries, storage, storeError } = await getEntriesWithStatus();
 
   return NextResponse.json({
     ok: true,
-    storage,
-    storeReachable: storeError === null,
-    entries: entries.length,
+    source: 'code',
+    entries: allTheProjects.length,
     ms: Date.now() - started,
   });
 }

@@ -77,12 +77,6 @@ const notes = [
     href: 'https://zoomzac.netlify.app/',
   },
   {
-    tag: 'Testing',
-    project: 'HeggieHub admin',
-    lesson: 'A save must say when it fails.',
-    body: 'The admin page now shows a clear warning the moment a save does not stick. A silent failure is the worst kind.',
-  },
-  {
     tag: 'Design',
     project: 'The floor plan',
     lesson: 'A small picture beats a word.',
