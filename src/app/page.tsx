@@ -3,6 +3,7 @@ import { Github, Linkedin } from 'lucide-react';
 import { Header } from '@/components/header';
 import { HeroSection } from '@/components/hero-section';
 import { FeaturedProjects } from '@/components/featured-projects';
+import { DemoShowcase } from '@/components/demo-showcase';
 import { OfficeBlueprint } from '@/components/office-blueprint';
 import { ProjectShelf } from '@/components/project-shelf';
 import { BioSection } from '@/components/bio-section';
@@ -53,6 +54,7 @@ export default function Home() {
       <main id="main" className="flex-grow">
         <HeroSection projects={projects} />
         <FeaturedProjects projects={projects} />
+        <DemoShowcase projects={projects} />
         <OfficeBlueprint projects={projects} />
         <ProjectShelf projects={projects} />
         <BioSection />
