@@ -15,8 +15,8 @@ interface ProjectCardProps {
 const MAX_TAGS = 4;
 
 const statusClass: Record<NonNullable<Project['status']>, string> = {
-  Live: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
-  Prototype: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400',
+  Live: 'status-live',
+  Prototype: 'status-prototype',
   Offline: 'border-border bg-muted text-muted-foreground',
   'Old version': 'border-border bg-muted text-muted-foreground',
 };
