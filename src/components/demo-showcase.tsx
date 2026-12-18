@@ -7,26 +7,31 @@ import { Button } from '@/components/ui/button';
 import { projectSlug } from '@/lib/project-slug';
 import type { Project } from '@/types/project';
 
-// Five builds with enough screenshots for a short loop.
-const DEMO_TITLES = [
-  'Down, Down, Down',
-  'Helios Energy Intelligence',
-  'Emberglow',
-  'HEGGIE:Space Game',
-  'Air Fry Tool',
+// Six games, each with a short silent clip of real play.
+const DEMOS = [
+  { title: 'Down, Down, Down', slug: 'down-down-down' },
+  { title: 'Guardians of Arcana', slug: 'guardians-of-arcana' },
+  { title: 'Helios Elements', slug: 'helios-elements' },
+  { title: 'Helix Space', slug: 'helix-space' },
+  { title: 'ZoomZac', slug: 'zoomzac' },
+  { title: 'HEGGIE:Space Game', slug: 'space-game' },
 ];
 
-function DemoCard({ project }: { project: Project }) {
+function DemoCard({ project, slug }: { project: Project; slug: string }) {
   const shots = project.shots?.length ? project.shots : project.imageUrl ? [project.imageUrl] : [];
+  const videoSrc = `/demos/${slug}.mp4`;
+  const poster = `/demos/${slug}.jpg`;
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(true);
   const [paused, setPaused] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
   const cardRef = useRef<HTMLElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const ProjectIcon = project.icon || iconByName(project.iconName);
   const kind = project.kind || (project.type === 'tool' ? 'Tool' : 'Project');
-  const slug = project.id ?? projectSlug(project.title);
+  const id = project.id ?? projectSlug(project.title);
   const openLabel = project.type === 'tool' ? 'Open tool' : 'Open';
 
   useEffect(() => {
@@ -37,27 +42,37 @@ function DemoCard({ project }: { project: Project }) {
     return () => motion.removeEventListener('change', update);
   }, []);
 
-  // Only move the loop while the card is on screen.
+  // Only play while the card is on screen.
   useEffect(() => {
     const el = cardRef.current;
-    if (!el || shots.length < 2) return;
+    if (!el) return;
     const observer = new IntersectionObserver(
       (entries) => setVisible(entries[0]?.isIntersecting ?? true),
       { threshold: 0.15 }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [shots.length]);
+  }, []);
 
+  // Play the clip when it is visible and the pointer or focus is not on it.
   useEffect(() => {
-    if (reduceMotion !== false || paused || !visible || shots.length < 2) return;
-    // Each loop lasts about 8 seconds, whatever the number of shots.
+    const video = videoRef.current;
+    if (!video || videoFailed) return;
+    if (reduceMotion || paused || !visible) {
+      video.pause();
+      return;
+    }
+    const play = video.play();
+    if (play && typeof play.catch === 'function') play.catch(() => {});
+  }, [reduceMotion, paused, visible, videoFailed]);
+
+  // Fallback loop for the screenshots if a clip cannot load.
+  useEffect(() => {
+    if (!videoFailed || reduceMotion || paused || !visible || shots.length < 2) return;
     const step = Math.max(1600, 8000 / shots.length);
     const timer = window.setInterval(() => setIndex((i) => (i + 1) % shots.length), step);
     return () => window.clearInterval(timer);
-  }, [reduceMotion, paused, visible, shots.length]);
-
-  if (shots.length === 0) return null;
+  }, [videoFailed, reduceMotion, paused, visible, shots.length]);
 
   return (
     <article
@@ -68,70 +83,69 @@ function DemoCard({ project }: { project: Project }) {
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      {project.liveUrl ? (
-        <a
-          href={project.liveUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Open ${project.title}${shots.length > 1 ? `, ${shots.length} screenshots` : ''}`}
-          className="relative block aspect-[16/10] w-full overflow-hidden border-b bg-muted"
-        >
-          {shots.map((shot, i) => (
-            <img
-              key={shot}
-              src={shot}
-              alt={`${project.title}, view ${i + 1} of ${shots.length}`}
-              width={1280}
-              height={800}
-              loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover object-top"
-              style={{
-                opacity: i === index ? 1 : 0,
-                transform: i === index ? 'scale(1.04)' : 'scale(1)',
-                transition:
-                  i === index && reduceMotion !== true
-                    ? 'opacity 700ms ease, transform 4.5s linear'
-                    : 'opacity 700ms ease, transform 0s',
-              }}
-            />
-          ))}
-          <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-background/90 px-2 py-0.5 text-[11px] font-medium text-foreground shadow">
-            <Play className="h-3 w-3" />
-            {shots.length > 1 && reduceMotion !== true ? 'Loop' : 'Preview'}
-          </span>
-          {shots.length > 1 ? (
-            <span
-              className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-background/80 px-2 py-1 shadow"
-              aria-hidden="true"
-            >
-              {shots.map((shot, i) => (
-                <span
-                  key={shot}
-                  className={
-                    'h-1.5 rounded-full transition-all ' +
-                    (i === index ? 'w-4 bg-accent' : 'w-1.5 bg-muted-foreground/40')
-                  }
-                />
-              ))}
-            </span>
-          ) : null}
-        </a>
-      ) : (
-        <div className="relative block aspect-[16/10] w-full overflow-hidden border-b bg-gradient-to-br from-secondary/50 via-muted to-background">
-          {shots.map((shot, i) => (
-            <img
-              key={shot}
-              src={shot}
-              alt={`${project.title}, view ${i + 1} of ${shots.length}`}
-              width={1280}
-              height={800}
-              loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover object-top"
-              style={{ opacity: i === index ? 1 : 0, transition: 'opacity 700ms ease' }}
-            />
-          ))}
-        </div>
-      )}
+      <a
+        href={project.liveUrl || `#project=${encodeURIComponent(id)}`}
+        target={project.liveUrl ? '_blank' : undefined}
+        rel={project.liveUrl ? 'noopener noreferrer' : undefined}
+        aria-label={`Open ${project.title}, gameplay clip`}
+        className="relative block aspect-[16/10] w-full overflow-hidden border-b bg-muted"
+      >
+        {!videoFailed ? (
+          <video
+            ref={videoRef}
+            src={videoSrc}
+            poster={poster}
+            muted
+            loop
+            playsInline
+            autoPlay={!reduceMotion}
+            preload="metadata"
+            width={720}
+            height={450}
+            aria-label={`${project.title} gameplay clip`}
+            className="absolute inset-0 h-full w-full object-cover object-top"
+            onError={() => setVideoFailed(true)}
+          />
+        ) : (
+          <>
+            {shots.map((shot, i) => (
+              <img
+                key={shot}
+                src={shot}
+                alt={`${project.title}, view ${i + 1} of ${shots.length}`}
+                width={720}
+                height={450}
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover object-top"
+                style={{
+                  opacity: i === index ? 1 : 0,
+                  transition: 'opacity 600ms ease',
+                }}
+              />
+            ))}
+            {shots.length > 1 ? (
+              <span
+                className="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-background/80 px-2 py-1 shadow"
+                aria-hidden="true"
+              >
+                {shots.map((shot, i) => (
+                  <span
+                    key={shot}
+                    className={
+                      'h-1.5 rounded-full transition-all ' +
+                      (i === index ? 'w-4 bg-accent' : 'w-1.5 bg-muted-foreground/40')
+                    }
+                  />
+                ))}
+              </span>
+            ) : null}
+          </>
+        )}
+        <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-background/90 px-2 py-0.5 text-[11px] font-medium text-foreground shadow">
+          <Play className="h-3 w-3" />
+          {!videoFailed ? 'Gameplay' : reduceMotion ? 'Preview' : 'Loop'}
+        </span>
+      </a>
 
       <div className="flex flex-grow flex-col p-5">
         <div className="flex items-start gap-3">
@@ -165,7 +179,7 @@ function DemoCard({ project }: { project: Project }) {
             </Button>
           ) : null}
           <Button size="sm" variant="outline" asChild>
-            <a href={`#project=${encodeURIComponent(slug)}`}>
+            <a href={`#project=${encodeURIComponent(id)}`}>
               <Info className="mr-1.5 h-4 w-4" />
               More info
             </a>
@@ -176,11 +190,12 @@ function DemoCard({ project }: { project: Project }) {
   );
 }
 
-// Five builds in short silent loops. Each loop steps through real screenshots.
+// Six games in short silent clips of real play.
 export function DemoShowcase({ projects }: { projects: Project[] }) {
-  const demos = DEMO_TITLES.map((title) =>
-    projects.find((project) => project.title === title)
-  ).filter((project): project is Project => Boolean(project));
+  const demos = DEMOS.map(({ title, slug }) => {
+    const project = projects.find((item) => item.title === title);
+    return project ? { project, slug } : null;
+  }).filter((demo): demo is { project: Project; slug: string } => demo !== null);
 
   if (demos.length === 0) return null;
 
@@ -188,16 +203,16 @@ export function DemoShowcase({ projects }: { projects: Project[] }) {
     <section id="demos" className="scroll-mt-20 border-b bg-muted/20 section-padding">
       <div className="container mx-auto">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl">Short demos</h2>
+          <h2 className="text-3xl">Game demos</h2>
           <p className="mt-3 text-muted-foreground">
-            Five builds in short silent loops. Each loop steps through real screenshots. Hover over a
-            card to hold it still.
+            Six games in short silent clips. Each clip shows real play. Put the pointer on a card to
+            pause it. Select Open to play the game.
           </p>
         </div>
 
         <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {demos.map((project) => (
-            <DemoCard key={project.title} project={project} />
+          {demos.map(({ project, slug }) => (
+            <DemoCard key={project.title} project={project} slug={slug} />
           ))}
         </div>
       </div>
