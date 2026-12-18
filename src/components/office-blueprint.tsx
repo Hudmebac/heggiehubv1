@@ -48,6 +48,7 @@ const WINGS: Wing[] = [
       'Zenzac',
       'Helix Space',
       'Guardians of Arcana',
+      'Abyss',
     ],
   },
   {
@@ -127,10 +128,10 @@ function buildRooms(): Room[] {
   });
 
   // South wing: games, with an entrance lobby in the middle of the run.
-  const lobby = { x: 580, w: 140 };
+  const lobby = { x: 530, w: 140 };
   const south = WINGS[1].titles;
-  // Five rooms on the left of the entrance and four on the right keeps every
-  // south room the same rough width as the games wing grows.
+  // Five rooms on each side of the entrance keeps every south room the same
+  // width as the games wing grows.
   const southLeft = south.slice(0, 5);
   const southRight = south.slice(5);
   const leftW = (lobby.x - left) / southLeft.length;
@@ -196,7 +197,7 @@ function buildRooms(): Room[] {
 }
 
 const ROOMS = buildRooms();
-const LOBBY = { x: 580, w: 140 };
+const LOBBY = { x: 530, w: 140 };
 const CORE = { x: 330, y: 300, w: 520, h: 400 };
 
 const FACILITIES = [

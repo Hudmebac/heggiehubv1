@@ -34,6 +34,7 @@ import {
   Swords,
   Flame,
   FileSearch,
+  Fish,
   Bot,
   ShieldCheck,
 } from 'lucide-react';
@@ -457,6 +458,25 @@ export const allTheProjects: Project[] = [
     icon: Swords,
   },
 
+  {
+    title: 'Abyss',
+    description:
+      'A 3D fish simulator in the browser. Design your own fish, pick a rule and a place, then swim.',
+    tagline: 'Design a fish. Then swim in a living sea.',
+    moreInfo:
+      'Abyss is a 3D fish simulator that runs in the browser, built with Three.js and Vite. You design your own fish first: pick a kind, then set its size, tail, back colour and fin colour. A Random fish button does the work for you.\nThere are four modes: Explorer for a free swim, Growth to start as a 5 cm fry and evolve up to 34 m, Survival where food drains away, and Predator where every small fish is food. Six places wait to be explored: Lagoon, Deep sea, Lake, River, Pond and Fish tank.\nThe HUD shows health, food, rest, a depth gauge and a radar. Green is food, red is a hunter and blue is a cave. You can also search the sand for gold chests with a light pulse.\nAll music and sound effects are made in the browser, with no audio files, and the game saves your settings and records on your device.',
+    imageUrl: '/shots/abyss/01.jpg',
+    imageHint: '3d fish simulator',
+    tags: ['Game', '3D', 'WebGL', 'Simulation', 'Underwater'],
+    kind: 'Game',
+    room: 'Coral Reef',
+    year: 2026,
+    repoUrl: 'https://github.com/Hudmebac/fish',
+    liveUrl: 'https://befish.netlify.app/',
+    type: 'feature',
+    icon: Fish,
+  },
+
   // Useful Tools
   {
     title: 'AppsGeyser',
@@ -670,6 +690,7 @@ export const allTheProjects: Project[] = [
 
 // Attach screenshot lists. Some sites are a single screen, so they get one image.
 const shotCounts: Record<string, number> = {
+  Abyss: 5,
   'Air Fry Tool': 3,
   'Airfryer Temp (First Try)': 1,
   'Daily Stand Up Quote': 2,
@@ -711,6 +732,7 @@ const shotCounts: Record<string, number> = {
 };
 
 const shotSlugs: Record<string, string> = {
+  Abyss: 'abyss',
   'Air Fry Tool': 'air-fry-tool',
   'Airfryer Temp (First Try)': 'airfryer-temp',
   'Daily Stand Up Quote': 'heggquote',
