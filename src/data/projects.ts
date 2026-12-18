@@ -19,6 +19,7 @@ import {
   Music,
   Globe,
   Camera,
+  Cast,
   Package,
   Sun,
   SunMoon,
@@ -477,6 +478,24 @@ export const allTheProjects: Project[] = [
     icon: Fish,
   },
 
+  {
+    title: 'SkyHelios',
+    description:
+      'Show a Windows PC or an Android device on a Sky Glass TV over AirPlay, and work the TV with HomeKit.',
+    tagline: 'Your screen on the TV. The remote in your hand.',
+    moreInfo:
+      'SkyHelios shows a Windows PC or an Android device on a Sky Glass TV over AirPlay, and works the TV over HomeKit. The TV needs no install, there is no Sky account, and nothing goes through the cloud.\nIt came from a simple gap: many smart TVs take a cast from an app, but Sky Glass takes AirPlay, so an Apple device can send its screen to it. SkyHelios adds that path for a PC or a phone. The same pairing opens HomeKit, which carries power, input, volume, mute and 12 remote keys from one window or app.\nThere are two versions. The Windows version runs from one folder on Windows 10 or 11, with no install and no admin rights. The Android app needs Android 10 or later and installs from one APK. Both can pair with the same TV.\nThe guide covers what each version can do, how to share the app without sharing your TV keys, and what to try if it fails. The keys stay on the device, and the app talks only to the TV on the same Wi-Fi.',
+    imageUrl: '/shots/skyhelios/01.jpg',
+    imageHint: 'sky glass tv airplay',
+    tags: ['Product', 'AirPlay', 'HomeKit', 'Windows', 'Android', 'Sky Glass'],
+    kind: 'Product',
+    room: 'TV Room',
+    year: 2026,
+    liveUrl: 'https://skyhelios.netlify.app/',
+    type: 'feature',
+    icon: Cast,
+  },
+
   // Useful Tools
   {
     title: 'AppsGeyser',
@@ -691,6 +710,7 @@ export const allTheProjects: Project[] = [
 // Attach screenshot lists. Some sites are a single screen, so they get one image.
 const shotCounts: Record<string, number> = {
   Abyss: 5,
+  SkyHelios: 5,
   'Air Fry Tool': 3,
   'Airfryer Temp (First Try)': 1,
   'Daily Stand Up Quote': 2,
@@ -733,6 +753,7 @@ const shotCounts: Record<string, number> = {
 
 const shotSlugs: Record<string, string> = {
   Abyss: 'abyss',
+  SkyHelios: 'skyhelios',
   'Air Fry Tool': 'air-fry-tool',
   'Airfryer Temp (First Try)': 'airfryer-temp',
   'Daily Stand Up Quote': 'heggquote',

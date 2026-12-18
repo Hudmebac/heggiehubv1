@@ -55,7 +55,7 @@ const WINGS: Wing[] = [
     id: 'product',
     label: 'PRODUCT',
     accent: '#c79bff',
-    titles: ['HegGeo', 'Heggles', 'HeggieHubV1', 'Story Skyzer', 'Air Fry Tool'],
+    titles: ['HegGeo', 'Heggles', 'HeggieHubV1', 'Story Skyzer', 'Air Fry Tool', 'SkyHelios'],
   },
   {
     id: 'studio',
@@ -161,7 +161,7 @@ function buildRooms(): Room[] {
     });
   });
 
-  // West wing: product, five rooms with windows on the outer wall.
+  // West wing: product rooms with windows on the outer wall.
   const west = WINGS[2].titles;
   const westH = 400 / west.length;
   west.forEach((title, i) => {
