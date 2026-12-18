@@ -78,7 +78,7 @@ function DemoCard({ project, slug }: { project: Project; slug: string }) {
   return (
     <article
       ref={cardRef}
-      className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-lg"
+      className="group flex w-full flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-lg md:w-[calc(50%_-_0.625rem)] lg:w-[calc(33.333%_-_0.8333rem)] xl:w-[calc(25%_-_0.9375rem)]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -211,7 +211,7 @@ export function DemoShowcase({ projects }: { projects: Project[] }) {
           </p>
         </div>
 
-        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 flex flex-wrap justify-center gap-5">
           {demos.map(({ project, slug }) => (
             <DemoCard key={project.title} project={project} slug={slug} />
           ))}
