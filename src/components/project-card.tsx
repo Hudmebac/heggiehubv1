@@ -7,24 +7,35 @@ import { projectSlug } from '@/lib/project-slug';
 
 interface ProjectCardProps {
   project: Project;
+  isNew?: boolean;
   onShowInfo?: (project: Project) => void;
   onShowShots?: (project: Project) => void;
 }
 
 const MAX_TAGS = 4;
 
-export function ProjectCard({ project, onShowInfo, onShowShots }: ProjectCardProps) {
+const statusClass: Record<NonNullable<Project['status']>, string> = {
+  Live: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
+  Prototype: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400',
+  Offline: 'border-border bg-muted text-muted-foreground',
+  'Old version': 'border-border bg-muted text-muted-foreground',
+};
+
+export function ProjectCard({ project, isNew, onShowInfo, onShowShots }: ProjectCardProps) {
   const ProjectIcon = project.icon || iconByName(project.iconName);
-  const visibleTags = project.tags.slice(0, MAX_TAGS);
-  const extraTags = project.tags.length - visibleTags.length;
   const kindFromTags = ['Game', 'Web App', 'Web Page', 'Research', 'Books'].find((tag) =>
     project.tags.includes(tag)
   );
   const kind = project.kind || (project.type === 'tool' ? 'Tool' : kindFromTags || 'Project');
+  // The kind already shows as a badge, so do not repeat it as a tag.
+  const tags = project.tags.filter((tag) => tag !== kind);
+  const visibleTags = tags.slice(0, MAX_TAGS);
+  const extraTags = tags.length - visibleTags.length;
   const openLabel = project.type === 'tool' ? 'Open tool' : 'Open';
   const shots = project.shots ?? [];
   const cover = project.imageUrl || shots[0];
   const shotLabel = shots.length === 1 ? 'screenshot' : 'screenshots';
+  const statusText = project.status;
 
   return (
     <article
@@ -65,11 +76,11 @@ export function ProjectCard({ project, onShowInfo, onShowShots }: ProjectCardPro
           </div>
         )
       ) : (
-        <div className="flex aspect-[16/10] w-full flex-col items-center justify-center gap-2 border-b bg-muted/30 px-6 text-center">
-          <ProjectIcon className="h-6 w-6 text-muted-foreground" />
+        <div className="relative flex aspect-[16/10] w-full flex-col items-center justify-center gap-2 overflow-hidden border-b bg-gradient-to-br from-secondary/50 via-muted to-background px-6 text-center">
+          <ProjectIcon className="h-10 w-10 text-accent/70" />
           <p className="text-sm font-medium text-foreground">No screenshot yet</p>
           {project.coverNote ? (
-            <p className="text-xs leading-relaxed text-muted-foreground">{project.coverNote}</p>
+            <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">{project.coverNote}</p>
           ) : null}
         </div>
       )}
@@ -87,6 +98,18 @@ export function ProjectCard({ project, onShowInfo, onShowShots }: ProjectCardPro
               <Badge variant="outline" className="text-[11px] font-medium">
                 {kind}
               </Badge>
+              {statusText ? (
+                <span
+                  className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${statusClass[statusText]}`}
+                >
+                  {statusText}
+                </span>
+              ) : null}
+              {isNew ? (
+                <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">
+                  New
+                </span>
+              ) : null}
               {project.year && <span className="text-xs text-muted-foreground">{project.year}</span>}
             </div>
           </div>
@@ -109,7 +132,7 @@ export function ProjectCard({ project, onShowInfo, onShowShots }: ProjectCardPro
             {extraTags > 0 && (
               <span
                 className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground"
-                title={project.tags.slice(MAX_TAGS).join(', ')}
+                title={tags.slice(MAX_TAGS).join(', ')}
               >
                 +{extraTags}
               </span>
@@ -117,12 +140,12 @@ export function ProjectCard({ project, onShowInfo, onShowShots }: ProjectCardPro
           </div>
         )}
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] text-muted-foreground">
-            {project.checkedOn ? `Shots checked ${project.checkedOn}` : ''}
-          </span>
+        {project.checkedOn ? (
+          <p className="mt-2 text-[11px] text-muted-foreground">Shots checked {project.checkedOn}</p>
+        ) : null}
 
-          <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {project.moreInfo && onShowInfo && (
               <Button variant="outline" size="sm" onClick={() => onShowInfo(project)}>
                 <Info className="mr-1.5 h-4 w-4" />
@@ -138,16 +161,16 @@ export function ProjectCard({ project, onShowInfo, onShowShots }: ProjectCardPro
                 </a>
               </Button>
             )}
-
-            {project.liveUrl && (
-              <Button size="sm" asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
-                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
-                  {openLabel}
-                  <ExternalLink className="ml-1.5 h-4 w-4" />
-                </a>
-              </Button>
-            )}
           </div>
+
+          {project.liveUrl && (
+            <Button size="sm" asChild className="ml-auto bg-accent text-accent-foreground hover:bg-accent/90">
+              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">
+                {openLabel}
+                <ExternalLink className="ml-1.5 h-4 w-4" />
+              </a>
+            </Button>
+          )}
         </div>
       </div>
     </article>

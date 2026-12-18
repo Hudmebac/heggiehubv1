@@ -1,13 +1,16 @@
 import Link from 'next/link';
 import { Github, Linkedin } from 'lucide-react';
 
-const groups = [
+const groups: {
+  title: string;
+  links: { href: string; label: string; external?: boolean; plain?: boolean }[];
+}[] = [
   {
-    title: 'On the shelf',
+    title: 'Browse',
     links: [
-      { href: '/#shelf', label: 'Projects' },
-      { href: '/#shelf', label: 'Play area' },
-      { href: '/#shelf', label: 'Tools' },
+      { href: '/?tab=projects#shelf', label: 'My Projects', plain: true },
+      { href: '/?tab=previous#shelf', label: 'Previous version', plain: true },
+      { href: '/?tab=tools#shelf', label: 'Tools', plain: true },
     ],
   },
   {
@@ -15,7 +18,6 @@ const groups = [
     links: [
       { href: 'https://github.com/Hudmebac', label: 'GitHub', external: true },
       { href: 'https://www.linkedin.com/in/craig-heggie-a51b4340/', label: 'LinkedIn', external: true },
-      { href: 'https://heggiehub.netlify.app/', label: 'Live site', external: true },
     ],
   },
   {
@@ -47,7 +49,15 @@ export function Footer() {
               <ul className="mt-3 space-y-2">
                 {group.links.map((link) => (
                   <li key={`${group.title}-${link.label}`}>
-                    {'external' in link && link.external ? (
+                    {link.plain ? (
+                      // A full page load, so the shelf reads the tab from the URL.
+                      <a
+                        href={link.href}
+                        className="text-sm text-muted-foreground hover:text-foreground"
+                      >
+                        {link.label}
+                      </a>
+                    ) : link.external ? (
                       <a
                         href={link.href}
                         target="_blank"

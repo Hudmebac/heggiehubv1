@@ -1,10 +1,13 @@
 import type React from 'react';
 
-export type EntrySection = 'projects' | 'play-area' | 'tools';
+export type EntrySection = 'projects' | 'previous' | 'tools';
+
+export type EntryStatus = 'Live' | 'Prototype' | 'Offline' | 'Old version';
 
 export interface Project {
   id?: string; // Stable id, kept when the title changes
   section?: EntrySection; // Which shelf tab the entry sits on
+  status?: EntryStatus; // Live, Prototype, Offline or Old version
   iconName?: string; // Stored icon name, used instead of the component
   title: string;
   description: string;

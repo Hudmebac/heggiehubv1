@@ -500,10 +500,17 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
           <h2 className="text-3xl">The office</h2>
           <p className="mt-3 text-muted-foreground">
             Four departments on one floor. Each room is one project, with a door onto the corridor
-            and windows where the room meets an outside wall. Open a room to visit the project. The
-            small picture in the corner of a room opens a short note under the plan, with a link to
-            the full entry.
+            and windows where the room meets an outside wall. Select any room to read a short note
+            under the plan, with a link to the live site and the full entry.
           </p>
+          <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs font-semibold uppercase tracking-wider">
+            {WINGS.map((wing) => (
+              <li key={wing.id} className="flex items-center gap-1.5" style={{ color: wing.accent }}>
+                <span className="h-2 w-2 rounded-full" style={{ background: wing.accent }} />
+                {wing.label}
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="mt-8 hidden overflow-x-auto rounded-lg border bg-[#081827] p-2 shadow-inner lg:block">
@@ -771,24 +778,27 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
                 </a>
               );
 
+              const toggle = () => setOpenTitle(isOpen ? null : room.title);
+
               return (
                 <g key={room.title}>
-                  {project.liveUrl ? (
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${project.title}: open the live site`}
-                    >
-                      <title>{`${project.title} — ${project.tagline || project.description}`}</title>
-                      {body}
-                    </a>
-                  ) : (
-                    <g>
-                      <title>{`${project.title} — ${project.coverNote || project.tagline || project.description}`}</title>
-                      {body}
-                    </g>
-                  )}
+                  <g
+                    className="blueprint-room-hit"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${isOpen ? 'Hide' : 'Show'} details for ${project.title}`}
+                    aria-expanded={isOpen}
+                    onClick={toggle}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        toggle();
+                      }
+                    }}
+                  >
+                    <title>{`${project.title} — ${project.tagline || project.coverNote || project.description}. Select the room for the note.`}</title>
+                    {body}
+                  </g>
                   {details}
                 </g>
               );
@@ -989,8 +999,21 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
         </div>
         {/* phones get the same rooms as a list, so nothing needs a sideways scroll */}
         <div className="mt-8 space-y-6 lg:hidden">
+          <div className="flex flex-wrap justify-center gap-2">
+            {WINGS.map((wing) => (
+              <a
+                key={wing.id}
+                href={`#office-${wing.id}`}
+                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wider"
+                style={{ borderColor: `${wing.accent}66`, color: wing.accent }}
+              >
+                <span className="h-2 w-2 rounded-full" style={{ background: wing.accent }} />
+                {wing.label}
+              </a>
+            ))}
+          </div>
           {WINGS.map((wing) => (
-            <div key={wing.id}>
+            <div key={wing.id} id={`office-${wing.id}`} className="scroll-mt-24">
               <h3
                 className="flex flex-wrap items-center gap-2 text-sm tracking-wider"
                 style={{ color: wing.accent }}

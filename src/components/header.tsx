@@ -8,7 +8,7 @@ import { Github, Linkedin, Menu, Network, X } from 'lucide-react';
 
 const navLinks = [
   { href: '/#office', label: 'Office' },
-  { href: '/#shelf', label: 'Work' },
+  { href: '/#shelf', label: 'Projects' },
   { href: '/#about', label: 'About' },
 ];
 

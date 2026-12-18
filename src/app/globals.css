@@ -109,6 +109,7 @@ a:hover .blueprint-room .room-fill,
 }
 
 .blueprint-room:focus-visible .room-fill,
+.blueprint-room-hit:focus-visible .room-fill,
 a:focus-visible .blueprint-room .room-fill {
   stroke: #ffc857;
   stroke-width: 3;

@@ -309,7 +309,7 @@ export function BioSection() {
             </p>
             <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
               <Link href="/#shelf">
-                Open the shelf
+                See the projects
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>

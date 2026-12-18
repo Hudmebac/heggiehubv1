@@ -9,11 +9,11 @@ import { projectSlug } from '@/lib/project-slug';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-type TabKey = 'projects' | 'play-area' | 'tools';
+type TabKey = 'projects' | 'previous' | 'tools';
 
 const tabs: { key: TabKey; label: string }[] = [
-  { key: 'projects', label: 'Projects' },
-  { key: 'play-area', label: 'Play area' },
+  { key: 'projects', label: 'My Projects' },
+  { key: 'previous', label: 'Previous version' },
   { key: 'tools', label: 'Tools' },
 ];
 
@@ -22,7 +22,9 @@ const tabFor = (project: Project): TabKey => {
   return project.type === 'tool' ? 'tools' : 'projects';
 };
 
-const sortByTitle = (a: Project, b: Project) => a.title.localeCompare(b.title);
+// Newest first, then by title, so recent builds sit at the top.
+const sortByNewest = (a: Project, b: Project) =>
+  (b.year ?? 0) - (a.year ?? 0) || a.title.localeCompare(b.title);
 
 export function ProjectShelf({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState<TabKey>('projects');
@@ -31,30 +33,43 @@ export function ProjectShelf({ projects }: { projects: Project[] }) {
 
   const lists = useMemo(
     () => ({
-      projects: projects.filter((project) => tabFor(project) === 'projects').sort(sortByTitle),
-      'play-area': projects.filter((project) => tabFor(project) === 'play-area').sort(sortByTitle),
-      tools: projects.filter((project) => tabFor(project) === 'tools').sort(sortByTitle),
+      projects: projects.filter((project) => tabFor(project) === 'projects').sort(sortByNewest),
+      previous: projects.filter((project) => tabFor(project) === 'previous').sort(sortByNewest),
+      tools: projects.filter((project) => tabFor(project) === 'tools').sort(sortByNewest),
     }),
     [projects]
   );
 
   const counts = {
     projects: lists.projects.length,
-    'play-area': lists['play-area'].length,
+    previous: lists.previous.length,
     tools: lists.tools.length,
   };
 
-  const results = useMemo(() => {
-    const list = lists[active];
-    const needle = query.trim().toLowerCase();
-    if (!needle) return list;
+  const newestYear = useMemo(
+    () => Math.max(0, ...projects.map((project) => project.year ?? 0)),
+    [projects]
+  );
 
-    return list.filter((project) =>
-      [project.title, project.description, project.tagline, project.kind, ...project.tags]
-        .filter(Boolean)
-        .some((field) => field!.toLowerCase().includes(needle))
-    );
-  }, [active, query, lists]);
+  const results = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return lists[active];
+
+    // A search looks at every entry, not only the open tab.
+    return [...projects]
+      .sort(sortByNewest)
+      .filter((project) =>
+        [project.title, project.description, project.tagline, project.kind, ...project.tags]
+          .filter(Boolean)
+          .some((field) => field!.toLowerCase().includes(needle))
+      );
+  }, [active, query, lists, projects]);
+
+  // Footer links open a tab with ?tab=previous and so on.
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab === 'projects' || tab === 'previous' || tab === 'tools') setActive(tab);
+  }, []);
 
   // A room on the floor plan links to #project=<slug>. Open that card's dialog.
   useEffect(() => {
@@ -82,7 +97,9 @@ export function ProjectShelf({ projects }: { projects: Project[] }) {
     return () => window.removeEventListener('hashchange', openFromHash);
   }, [projects]);
 
-  const activeLabel = tabs.find((tab) => tab.key === active)?.label || 'Projects';
+  const activeLabel = tabs.find((tab) => tab.key === active)?.label || 'My Projects';
+  const total = counts.projects + counts.previous + counts.tools;
+  const ownCount = counts.projects + counts.previous;
 
   const clearFilters = () => {
     setQuery('');
@@ -90,13 +107,13 @@ export function ProjectShelf({ projects }: { projects: Project[] }) {
   };
 
   return (
-    <section id="shelf" className="scroll-mt-20 section-padding">
+    <section id="shelf" className="scroll-mt-20 border-b section-padding">
       <div className="container mx-auto">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl">The shelf</h2>
+          <h2 className="text-3xl">My projects &amp; tools</h2>
           <p className="mt-3 text-muted-foreground">
-            {counts.projects + counts['play-area'] + counts.tools} entries on the shelf. Pick a tab,
-            then search if you know what you want.
+            {ownCount} builds of mine and {counts.tools} tools I use. Pick a tab, or search all{' '}
+            {total} entries.
           </p>
         </div>
 
@@ -107,13 +124,16 @@ export function ProjectShelf({ projects }: { projects: Project[] }) {
             className="flex flex-wrap justify-center gap-2"
           >
             {tabs.map((tab) => {
-              const isActive = tab.key === active;
+              const isActive = tab.key === active && !query.trim();
               return (
                 <button
                   key={tab.key}
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setActive(tab.key)}
+                  onClick={() => {
+                    setActive(tab.key);
+                    setQuery('');
+                  }}
                   className={
                     'rounded-full border px-4 py-2 text-sm font-medium transition-colors ' +
                     (isActive
@@ -134,8 +154,8 @@ export function ProjectShelf({ projects }: { projects: Project[] }) {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={`Search ${activeLabel.toLowerCase()}`}
-              aria-label={`Search ${activeLabel}`}
+              placeholder="Search all entries"
+              aria-label="Search all entries"
               className="pl-9 pr-9"
             />
             {query && (
@@ -151,8 +171,9 @@ export function ProjectShelf({ projects }: { projects: Project[] }) {
           </div>
 
           <p className="text-center text-sm text-muted-foreground" aria-live="polite">
-            {results.length} {results.length === 1 ? 'result' : 'results'} in {activeLabel}
-            {query ? ` for “${query}”` : ''}
+            {query.trim()
+              ? `${results.length} ${results.length === 1 ? 'result' : 'results'} for “${query}” in all entries`
+              : `${results.length} in ${activeLabel}`}
           </p>
         </div>
 
@@ -162,6 +183,7 @@ export function ProjectShelf({ projects }: { projects: Project[] }) {
               <ProjectCard
                 key={project.id ?? project.title}
                 project={project}
+                isNew={project.year === newestYear}
                 onShowInfo={(item) => setDialog({ project: item, mode: 'info' })}
                 onShowShots={(item) => setDialog({ project: item, mode: 'shots' })}
               />
