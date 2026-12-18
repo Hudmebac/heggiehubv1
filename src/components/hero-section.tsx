@@ -18,7 +18,7 @@ export function HeroSection({ projects }: { projects: Project[] }) {
       <div className="container mx-auto max-w-4xl section-padding text-center">
         <span className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
           <Sparkles className="h-3.5 w-3.5 text-accent" />
-          Craig Heggie · Technical Product Manager
+          Craig Heggie · Senior Technical Product Manager
         </span>
 
         <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl">HeggieHub</h1>
