@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { projectSlug } from '@/lib/project-slug';
 import type { Project } from '@/types/project';
 
-// Six games, each with a short silent clip of real play.
+// Games, each with a short silent clip of real play.
 const DEMOS = [
   { title: 'Down, Down, Down', slug: 'down-down-down' },
   { title: 'Guardians of Arcana', slug: 'guardians-of-arcana' },
@@ -15,6 +15,7 @@ const DEMOS = [
   { title: 'Helix Space', slug: 'helix-space' },
   { title: 'ZoomZac', slug: 'zoomzac' },
   { title: 'HEGGIE:Space Game', slug: 'space-game' },
+  { title: 'Abyss', slug: 'abyss' },
 ];
 
 function DemoCard({ project, slug }: { project: Project; slug: string }) {
@@ -190,7 +191,7 @@ function DemoCard({ project, slug }: { project: Project; slug: string }) {
   );
 }
 
-// Six games in short silent clips of real play.
+// Games in short silent clips of real play.
 export function DemoShowcase({ projects }: { projects: Project[] }) {
   const demos = DEMOS.map(({ title, slug }) => {
     const project = projects.find((item) => item.title === title);
@@ -205,7 +206,7 @@ export function DemoShowcase({ projects }: { projects: Project[] }) {
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl">Game demos</h2>
           <p className="mt-3 text-muted-foreground">
-            Six games in short silent clips. Each clip shows real play. Put the pointer on a card to
+            Short silent clips of real play from the games on this page. Put the pointer on a card to
             pause it. Select Open to play the game.
           </p>
         </div>
