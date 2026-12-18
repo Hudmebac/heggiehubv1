@@ -22,9 +22,8 @@ const tabFor = (project: Project): TabKey => {
   return project.type === 'tool' ? 'tools' : 'projects';
 };
 
-// Newest first, then by title, so recent builds sit at the top.
-const sortByNewest = (a: Project, b: Project) =>
-  (b.year ?? 0) - (a.year ?? 0) || a.title.localeCompare(b.title);
+// Every tab and search result is in alphabetical order by title.
+const sortByTitle = (a: Project, b: Project) => a.title.localeCompare(b.title);
 
 export function ProjectShelf({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState<TabKey>('projects');
@@ -33,9 +32,9 @@ export function ProjectShelf({ projects }: { projects: Project[] }) {
 
   const lists = useMemo(
     () => ({
-      projects: projects.filter((project) => tabFor(project) === 'projects').sort(sortByNewest),
-      previous: projects.filter((project) => tabFor(project) === 'previous').sort(sortByNewest),
-      tools: projects.filter((project) => tabFor(project) === 'tools').sort(sortByNewest),
+      projects: projects.filter((project) => tabFor(project) === 'projects').sort(sortByTitle),
+      previous: projects.filter((project) => tabFor(project) === 'previous').sort(sortByTitle),
+      tools: projects.filter((project) => tabFor(project) === 'tools').sort(sortByTitle),
     }),
     [projects]
   );
@@ -57,7 +56,7 @@ export function ProjectShelf({ projects }: { projects: Project[] }) {
 
     // A search looks at every entry, not only the open tab.
     return [...projects]
-      .sort(sortByNewest)
+      .sort(sortByTitle)
       .filter((project) =>
         [project.title, project.description, project.tagline, project.kind, ...project.tags]
           .filter(Boolean)
