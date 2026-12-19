@@ -304,6 +304,36 @@ const ROUTES: Route[] = [
     offset: 240,
     palette: { shirt: '#c79bff', skin: '#f3c9a2', hair: '#2a1b14', trousers: '#34475e' },
   },
+  {
+    points: [
+      [310, 275],
+      [870, 275],
+      [870, 725],
+      [310, 725],
+    ],
+    speed: 44,
+    offset: 120,
+    palette: { shirt: '#ff9f43', skin: '#f0c29b', hair: '#3d2417', trousers: '#2e4260' },
+  },
+  {
+    points: [
+      [1150, 275],
+      [50, 275],
+    ],
+    speed: 50,
+    offset: 420,
+    palette: { shirt: '#ff7eb6', skin: '#e8b48c', hair: '#2b1a13', trousers: '#3f365c' },
+  },
+  {
+    points: [
+      [600, 1190],
+      [600, GAMES_CORRIDOR_MID],
+      [50, GAMES_CORRIDOR_MID],
+    ],
+    speed: 40,
+    offset: 300,
+    palette: { shirt: '#2ec4b6', skin: '#d9a273', hair: '#1e2a30', trousers: '#364957' },
+  },
 ];
 
 // A small person: round head, hair, neck, shirt, arms with hands and two legs with shoes.
