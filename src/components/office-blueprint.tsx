@@ -4,11 +4,24 @@ import { useEffect, useRef, useState } from 'react';
 import { projectSlug } from '@/lib/project-slug';
 import type { Project } from '@/types/project';
 
-const PLAN = { left: 20, right: 1180, top: 20, bottom: 980 };
+const PLAN = { left: 20, right: 1180, top: 20, bottom: 1260 };
 
 // Side margins hold the west and east wing labels, clear of every room.
 const SIDE = 150;
 const CANVAS = { x: -SIDE, w: 1200 + SIDE * 2 };
+const CANVAS_H = PLAN.bottom + 80;
+const TITLE_Y = PLAN.bottom + 22;
+
+// The games wing has two rows, with a second corridor between them.
+const GAMES = {
+  topY: 750,
+  rowH: 230,
+  corridorY: 980,
+  corridorH: 50,
+  bottomY: 1030,
+  sideW: 50,
+};
+const GAMES_CORRIDOR_MID = GAMES.corridorY + GAMES.corridorH / 2;
 
 type Side = 'n' | 's' | 'e' | 'w';
 
@@ -75,7 +88,7 @@ type Room = {
   w: number;
   h: number;
   door: Side;
-  window: Side;
+  window: Side | null;
   accent: string;
 };
 
@@ -121,7 +134,7 @@ const LOBBY = { x: 526, w: 148 };
 
 function buildRooms(): Room[] {
   const rooms: Room[] = [];
-  const { left, right, top, bottom } = PLAN;
+  const { left, right, top } = PLAN;
 
   // North wing: energy, six rooms with windows on the outer wall.
   const north = WINGS[0].titles;
@@ -139,33 +152,49 @@ function buildRooms(): Room[] {
     });
   });
 
-  // South wing: games, with a centred entrance lobby. Split the games over
-  // two walls of equal width; the odd room makes the west rooms a little narrower.
+  // Games wing: two rows with a second corridor between them. The top row sits
+  // between two short side corridors; the bottom row is split by the entrance lobby.
+  const games = WINGS[1].titles;
+  const gameTop = games.slice(0, 7);
+  const gameBottom = games.slice(7);
+  const gameTopW = (right - left - GAMES.sideW * 2) / gameTop.length;
+  gameTop.forEach((title, i) => {
+    rooms.push({
+      title,
+      x: left + GAMES.sideW + i * gameTopW,
+      y: GAMES.topY,
+      w: gameTopW,
+      h: GAMES.rowH,
+      door: 'n',
+      window: null,
+      accent: WINGS[1].accent,
+    });
+  });
+
   const lobby = LOBBY;
-  const south = WINGS[1].titles;
-  const southLeft = south.slice(0, Math.ceil(south.length / 2));
-  const southRight = south.slice(Math.ceil(south.length / 2));
-  const leftW = (lobby.x - left) / southLeft.length;
-  southLeft.forEach((title, i) => {
+  const bottomLeft = gameBottom.slice(0, Math.ceil(gameBottom.length / 2));
+  const bottomRight = gameBottom.slice(Math.ceil(gameBottom.length / 2));
+  const leftW = (lobby.x - left) / bottomLeft.length;
+  bottomLeft.forEach((title, i) => {
     rooms.push({
       title,
       x: left + i * leftW,
-      y: 750,
+      y: GAMES.bottomY,
       w: leftW,
-      h: 230,
+      h: GAMES.rowH,
       door: 'n',
       window: 's',
       accent: WINGS[1].accent,
     });
   });
-  const rightW = (right - (lobby.x + lobby.w)) / southRight.length;
-  southRight.forEach((title, i) => {
+  const rightW = (right - (lobby.x + lobby.w)) / bottomRight.length;
+  bottomRight.forEach((title, i) => {
     rooms.push({
       title,
       x: lobby.x + lobby.w + i * rightW,
-      y: 750,
+      y: GAMES.bottomY,
       w: rightW,
-      h: 230,
+      h: GAMES.rowH,
       door: 'n',
       window: 's',
       accent: WINGS[1].accent,
@@ -263,6 +292,17 @@ const ROUTES: Route[] = [
     speed: 42,
     offset: 300,
     palette: { shirt: '#8ee36b', skin: '#d9a273', hair: '#241a12', trousers: '#33475b' },
+  },
+  {
+    points: [
+      [PLAN.right - GAMES.sideW / 2, 725],
+      [PLAN.right - GAMES.sideW / 2, GAMES_CORRIDOR_MID],
+      [PLAN.left + GAMES.sideW / 2, GAMES_CORRIDOR_MID],
+      [PLAN.left + GAMES.sideW / 2, 725],
+    ],
+    speed: 48,
+    offset: 240,
+    palette: { shirt: '#c79bff', skin: '#f3c9a2', hair: '#2a1b14', trousers: '#34475e' },
   },
 ];
 
@@ -393,6 +433,7 @@ function Door({ room }: { room: Room }) {
 
 function Window({ room }: { room: Room }) {
   const { x, y, w, h, window } = room;
+  if (!window) return null;
   const span = Math.min(w * 0.6, 96);
   if (window === 'n' || window === 's') {
     const wy = window === 'n' ? y : y + h;
@@ -510,7 +551,7 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl">The office</h2>
           <p className="mt-3 text-muted-foreground">
-            Four departments on one floor. Each room is one project, with a door onto the corridor
+            Four departments on one floor. Each room is one project, with a door onto a corridor
             and windows where the room meets an outside wall. Select any room to read a short note
             under the plan, with a link to the live site and the full entry.
           </p>
@@ -526,7 +567,7 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
 
         <div className="mt-8 hidden overflow-x-auto rounded-lg border bg-[#081827] p-2 shadow-inner lg:block">
           <svg
-            viewBox={`${CANVAS.x} 0 ${CANVAS.w} 1060`}
+            viewBox={`${CANVAS.x} 0 ${CANVAS.w} ${CANVAS_H}`}
             role="img"
             aria-label="Office floor plan with a room for every project, grouped by department"
             className="mx-auto block h-auto w-full min-w-[900px]"
@@ -537,8 +578,8 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
               </pattern>
             </defs>
 
-            <rect x={CANVAS.x} y={0} width={CANVAS.w} height={1060} fill="#081827" />
-            <rect x={CANVAS.x} y={0} width={CANVAS.w} height={1060} fill="url(#bp-grid)" opacity={0.7} />
+            <rect x={CANVAS.x} y={0} width={CANVAS.w} height={CANVAS_H} fill="#081827" />
+            <rect x={CANVAS.x} y={0} width={CANVAS.w} height={CANVAS_H} fill="url(#bp-grid)" opacity={0.7} />
 
             {/* corridors */}
             <g fill="#0a2236">
@@ -546,13 +587,20 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
               <rect x={PLAN.left} y={700} width={PLAN.right - PLAN.left} height={50} />
               <rect x={290} y={300} width={40} height={400} />
               <rect x={850} y={300} width={40} height={400} />
-              <rect x={LOBBY.x} y={750} width={LOBBY.w} height={230} />
+              {/* side corridors and the second corridor through the games wing */}
+              <rect x={PLAN.left} y={GAMES.topY} width={GAMES.sideW} height={GAMES.corridorY - GAMES.topY} />
+              <rect x={PLAN.right - GAMES.sideW} y={GAMES.topY} width={GAMES.sideW} height={GAMES.corridorY - GAMES.topY} />
+              <rect x={PLAN.left} y={GAMES.corridorY} width={PLAN.right - PLAN.left} height={GAMES.corridorH} />
+              <rect x={LOBBY.x} y={GAMES.bottomY} width={LOBBY.w} height={GAMES.rowH} />
             </g>
             <g stroke="#2c6a8f" strokeOpacity={0.5} strokeWidth={1.5} strokeDasharray="8 8">
               <line x1={PLAN.left} y1={275} x2={PLAN.right} y2={275} />
               <line x1={PLAN.left} y1={725} x2={PLAN.right} y2={725} />
               <line x1={310} y1={300} x2={310} y2={700} />
               <line x1={870} y1={300} x2={870} y2={700} />
+              <line x1={PLAN.left + GAMES.sideW / 2} y1={725} x2={PLAN.left + GAMES.sideW / 2} y2={GAMES_CORRIDOR_MID} />
+              <line x1={PLAN.right - GAMES.sideW / 2} y1={725} x2={PLAN.right - GAMES.sideW / 2} y2={GAMES_CORRIDOR_MID} />
+              <line x1={PLAN.left} y1={GAMES_CORRIDOR_MID} x2={PLAN.right} y2={GAMES_CORRIDOR_MID} />
             </g>
 
             {/* core: stairs, lifts and services */}
@@ -687,7 +735,7 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
             {ROOMS.map((room) => {
               const project = projectFor(room.title);
               const name = roomLabel(room.title);
-              // Game rooms are narrow, so long names are set a little smaller and wrap sooner.
+              // Narrow rooms use a smaller label and wrap sooner.
               const lines = wrapLabel(
                 projectName(project?.title ?? room.title),
                 room.w < 170 ? Math.floor((room.w - 8) / 6.2) : 26,
@@ -839,15 +887,15 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
 
             {/* title block */}
             <g>
-              <rect x={24} y={1002} width={1152} height={48} fill="#081827" stroke="#5ad1ff" strokeOpacity={0.5} />
-              <text x={44} y={1022} fill="#d7efff" fontSize={11} letterSpacing={1.8}>
+              <rect x={24} y={TITLE_Y} width={1152} height={48} fill="#081827" stroke="#5ad1ff" strokeOpacity={0.5} />
+              <text x={44} y={TITLE_Y + 20} fill="#d7efff" fontSize={11} letterSpacing={1.8}>
                 HEGGIEHUB · FLOOR PLAN 02
               </text>
-              <text x={44} y={1039} fill="#6ea9c9" fontSize={10} letterSpacing={1}>
-                {`${ROOMS.length} ROOMS · 4 DEPARTMENTS · 4 STAFF ON SHIFT`}
+              <text x={44} y={TITLE_Y + 37} fill="#6ea9c9" fontSize={10} letterSpacing={1}>
+                {`${ROOMS.length} ROOMS · 4 DEPARTMENTS · ${ROUTES.length} STAFF ON SHIFT`}
               </text>
               {/* key: a door swing, a window, and the small details dot */}
-              <g transform="translate(620 1018)">
+              <g transform={`translate(620 ${TITLE_Y + 16})`}>
                 <path d="M 0 18 A 18 18 0 0 1 18 0" fill="none" stroke="#9fc4da" strokeWidth={1.2} strokeOpacity={0.8} />
                 <line x1={0} y1={18} x2={0} y2={0} stroke="#9fc4da" strokeWidth={1.2} strokeOpacity={0.8} />
                 <text x={26} y={10} fill="#9fc4da" fontSize={9} letterSpacing={1.2}>
