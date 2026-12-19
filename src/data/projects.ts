@@ -38,6 +38,7 @@ import {
   Fish,
   Bot,
   ShieldCheck,
+  History,
 } from 'lucide-react';
 
 // Screenshot paths for a site, e.g. shots('zoomzac', 3) gives /shots/zoomzac/01.jpg .. 03.jpg
@@ -497,6 +498,25 @@ export const allTheProjects: Project[] = [
   },
 
   {
+    title: 'HELIOS:TIMELINES',
+    description:
+      'A browser strategy game: open alternate timelines from historical milestones, earn Chronal Energy and keep the Prime Continuum stable.',
+    tagline: 'Every possibility has a price.',
+    moreInfo:
+      'HELIOS:TIMELINES is a small management game that runs in the browser. You operate the Helios Directorate. Open alternate timelines from 12 historical milestones, earn Chronal Energy and keep the Prime Continuum stable.\nEach timeline has its own income, load and stability. There are three eras (Age of Fragments, Age of Empires and Age of Horizons), three timeline types (Minor, Major and Epoch) and 24 outcomes. Two upgrades, Amplify and Reinforce, change how a timeline earns and holds its stability.\nAnomalies lower income and stability, and they get worse if you ignore them. Select a timeline and press STABILISE to restore stability and clear one anomaly level. You can also isolate a timeline, or terminate it to free load and ease growth strain. The Continuum Tree branches take root after 20 seconds and make the Prime timeline stronger; too many new branches at once strain the tree.\nPick one of five modes: Simple, Basic, Normal, Hard or Complex. Space pauses, 1 to 4 sets the speed, A jumps to the next anomaly and R returns to Prime. The game saves to your browser. There is no download and no account.',
+    imageUrl: '/shots/helios-timelines/01.jpg',
+    imageHint: 'timeline strategy game',
+    tags: ['Game', 'Strategy', 'Management', 'Timelines', 'Browser'],
+    kind: 'Game',
+    room: 'Time Vault',
+    year: 2026,
+    repoUrl: 'https://github.com/Hudmebac/timeline',
+    liveUrl: 'https://heliostime.netlify.app/',
+    type: 'feature',
+    icon: History,
+  },
+
+  {
     title: 'SkyHelios',
     description:
       'Show a Windows PC or an Android device on a Sky Glass TV over AirPlay, and work the TV with HomeKit.',
@@ -747,6 +767,7 @@ const shotCounts: Record<string, number> = {
   'Down, Down, Down': 2,
   'Helios Elements': 2,
   'Helios: Medley': 5,
+  'HELIOS:TIMELINES': 5,
   'Helios REA (The Teardown Room)': 5,
   'Zany Arcade Company': 5,
   ZoomZac: 3,
@@ -790,6 +811,7 @@ const shotSlugs: Record<string, string> = {
   'Down, Down, Down': 'down-down-down',
   'Helios Elements': 'helios-elements',
   'Helios: Medley': 'helios-medley',
+  'HELIOS:TIMELINES': 'helios-timelines',
   'Helios REA (The Teardown Room)': 'helios-rea',
   'Zany Arcade Company': 'zany-arcade',
   ZoomZac: 'zoomzac',

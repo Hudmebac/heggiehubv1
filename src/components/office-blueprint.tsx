@@ -50,6 +50,7 @@ const WINGS: Wing[] = [
       'Guardians of Arcana',
       'Abyss',
       'Helios: Medley',
+      'HELIOS:TIMELINES',
     ],
   },
   {
@@ -84,7 +85,13 @@ const projectName = (title: string) => title.split(' (')[0];
 
 // Break a long project name into at most two lines, so no room label ends in an ellipsis.
 function wrapLabel(value: string, maxChars: number, maxLines: number): string[] {
-  const words = value.split(' ');
+  // Split after a colon when a single word is too wide for the room.
+  const words = value.split(' ').flatMap((word) => {
+    if (word.length <= maxChars) return [word];
+    const colon = word.indexOf(':');
+    if (colon > 0 && colon < word.length - 1) return [word.slice(0, colon + 1), word.slice(colon + 1)];
+    return [word];
+  });
   const lines: string[] = [];
   let current = '';
 
@@ -108,6 +115,9 @@ function wrapLabel(value: string, maxChars: number, maxLines: number): string[] 
   return kept;
 }
 
+// The entrance lobby sits in the middle of the south wall, between equal rooms.
+const LOBBY = { x: 526, w: 148 };
+
 function buildRooms(): Room[] {
   const rooms: Room[] = [];
   const { left, right, top, bottom } = PLAN;
@@ -128,14 +138,12 @@ function buildRooms(): Room[] {
     });
   });
 
-  // South wing: games, with an entrance lobby. The lobby leaves room for
-  // five rooms on its left and six on its right, all the same width.
-  const lobby = { x: 480, w: 148 };
+  // South wing: games, with an entrance lobby. Split the games in half so
+  // every room is the same width, with the lobby in the middle.
+  const lobby = LOBBY;
   const south = WINGS[1].titles;
-  // Five rooms on each side of the entrance keeps every south room the same
-  // width as the games wing grows.
-  const southLeft = south.slice(0, 5);
-  const southRight = south.slice(5);
+  const southLeft = south.slice(0, Math.ceil(south.length / 2));
+  const southRight = south.slice(Math.ceil(south.length / 2));
   const leftW = (lobby.x - left) / southLeft.length;
   southLeft.forEach((title, i) => {
     rooms.push({
@@ -199,7 +207,6 @@ function buildRooms(): Room[] {
 }
 
 const ROOMS = buildRooms();
-const LOBBY = { x: 480, w: 148 };
 const CORE = { x: 330, y: 300, w: 520, h: 400 };
 
 const FACILITIES = [

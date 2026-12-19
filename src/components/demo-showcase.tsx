@@ -17,6 +17,7 @@ const DEMOS = [
   { title: 'HEGGIE:Space Game', slug: 'space-game' },
   { title: 'Abyss', slug: 'abyss' },
   { title: 'Helios: Medley', slug: 'helios-medley' },
+  { title: 'HELIOS:TIMELINES', slug: 'helios-timelines' },
 ];
 
 function DemoCard({ project, slug }: { project: Project; slug: string }) {
