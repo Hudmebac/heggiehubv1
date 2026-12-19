@@ -39,6 +39,7 @@ import {
   Bot,
   ShieldCheck,
   History,
+  Candy,
 } from 'lucide-react';
 
 // Screenshot paths for a site, e.g. shots('zoomzac', 3) gives /shots/zoomzac/01.jpg .. 03.jpg
@@ -517,6 +518,25 @@ export const allTheProjects: Project[] = [
   },
 
   {
+    title: 'Candy Chaos',
+    description:
+      'A colourful candy mystery puzzle: unwrap identical candies, find a Happy Candy and keep the monsters from eating them first.',
+    tagline: 'Find the Happy Candies. Trust nobody.',
+    moreInfo:
+      'Candy Chaos is a colourful 2D puzzle game that runs in the browser. Every wrapped candy looks the same. Tap or click a candy to unwrap it. Find a Happy Candy to win the level at once, before the Candy Monsters eat every Happy Candy on the board.\nOpen a Sad Candy and the level restarts with a new shuffle. A Shield Candy can absorb that mistake. Monsters move in real time and know where the Happy Candies are. Some hide under stacks. Cells with a number badge hold a stack, and only the top candy can be opened.\nTruth Candy and Lies Candy both look like a purple Clue Candy. They give a direction clue or a short vision of two candies. Truth clues are true and Lies clues are false. You need to check which is which. Other special candies include Freeze, Reveal, Shuffle, Blast, Shield, Trap, Speed and Chaos.\nThere are 10 stages and 100 levels. Levels open in order, and stars, best scores and achievements stay on your device. Press Esc or the pause button to pause. The game works with a mouse or a touch screen. Music and sound effects can each be switched off.',
+    imageUrl: '/shots/candy-chaos/01.jpg',
+    imageHint: 'candy mystery puzzle game',
+    tags: ['Game', 'Puzzle', 'Mystery', 'Candy', 'Browser'],
+    kind: 'Game',
+    room: 'Sweet Shop',
+    year: 2026,
+    repoUrl: 'https://github.com/Hudmebac/candychaos',
+    liveUrl: 'https://candychaos.netlify.app/',
+    type: 'feature',
+    icon: Candy,
+  },
+
+  {
     title: 'SkyHelios',
     description:
       'Show a Windows PC or an Android device on a Sky Glass TV over AirPlay, and work the TV with HomeKit.',
@@ -768,6 +788,7 @@ const shotCounts: Record<string, number> = {
   'Helios Elements': 2,
   'Helios: Medley': 5,
   'HELIOS:TIMELINES': 5,
+  'Candy Chaos': 5,
   'Helios REA (The Teardown Room)': 5,
   'Zany Arcade Company': 5,
   ZoomZac: 3,
@@ -812,6 +833,7 @@ const shotSlugs: Record<string, string> = {
   'Helios Elements': 'helios-elements',
   'Helios: Medley': 'helios-medley',
   'HELIOS:TIMELINES': 'helios-timelines',
+  'Candy Chaos': 'candy-chaos',
   'Helios REA (The Teardown Room)': 'helios-rea',
   'Zany Arcade Company': 'zany-arcade',
   ZoomZac: 'zoomzac',

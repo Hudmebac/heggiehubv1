@@ -42,15 +42,16 @@ const WINGS: Wing[] = [
       'HEGGIE:Space Game',
       'Helios Elements',
       'Down, Down, Down',
-      'Zany Arcade Company',
       'ZoomZac',
       'HegArt',
       'Zenzac',
       'Helix Space',
+      'Zany Arcade Company',
       'Guardians of Arcana',
       'Abyss',
       'Helios: Medley',
       'HELIOS:TIMELINES',
+      'Candy Chaos',
     ],
   },
   {
@@ -138,8 +139,8 @@ function buildRooms(): Room[] {
     });
   });
 
-  // South wing: games, with an entrance lobby. Split the games in half so
-  // every room is the same width, with the lobby in the middle.
+  // South wing: games, with a centred entrance lobby. Split the games over
+  // two walls of equal width; the odd room makes the west rooms a little narrower.
   const lobby = LOBBY;
   const south = WINGS[1].titles;
   const southLeft = south.slice(0, Math.ceil(south.length / 2));
@@ -689,12 +690,13 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
               // Game rooms are narrow, so long names are set a little smaller and wrap sooner.
               const lines = wrapLabel(
                 projectName(project?.title ?? room.title),
-                room.w < 170 ? Math.floor((room.w - 14) / 6.2) : 26,
+                room.w < 170 ? Math.floor((room.w - 8) / 6.2) : 26,
                 2
               );
               const deskY = room.y + room.h - 26;
               const centreY = room.y + room.h / 2;
               const labelSize = Math.min(13, Math.max(9.5, (room.w - 12) / (Math.max(1, name.length) * 0.6)));
+              const subSize = room.w < 80 ? 8.6 : 9.5;
               const deskW = Math.max(18, Math.min(34, (room.w - 36) / 2));
 
               const isOpen = openTitle === room.title;
@@ -737,7 +739,7 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
                       y={centreY + (lines.length > 1 ? 6 : 12) + index * 11}
                       textAnchor="middle"
                       fill="#7fb6d4"
-                      fontSize={9.5}
+                      fontSize={subSize}
                       letterSpacing={0.6}
                     >
                       {line.toUpperCase()}
