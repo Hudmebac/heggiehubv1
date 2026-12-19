@@ -479,6 +479,24 @@ export const allTheProjects: Project[] = [
   },
 
   {
+    title: 'Helios: Medley',
+    description:
+      'A 3D creature-collection game: meet musical creatures, breed new voices and grow a choir on ten singing islands.',
+    tagline: 'Every creature has a voice. Every island has a song.',
+    moreInfo:
+      'Helios: Medley is an original 3D creature-collection game that runs in the browser. You arrive on Verdant Valley as the Conductor. You feed and care for musical creatures, build homes for them, and grow a choir on ten singing islands.\nEach island has its own element, colours and three musical styles. There are 129 species of creature in 12 elements, and every creature is a voice: some sing, some play an instrument and some make special sounds. When a creature joins your island, its voice joins the mix.\nTwo different creatures can breed. The child takes the combined elements of both parents, up to three. You can also compose island songs, build a band on a Moonlit Stage, finish quests and join four festivals.\nAll the art, music and icons are made in code. There is no download, no ads and no real-money shop. The game needs a browser with WebGL, and it saves your progress on your device.',
+    imageUrl: '/shots/helios-medley/01.jpg',
+    imageHint: 'creature collection music game',
+    tags: ['Game', '3D', 'Creature Collection', 'Music', 'Breeding', 'WebGL'],
+    kind: 'Game',
+    room: 'Choir Loft',
+    year: 2026,
+    liveUrl: 'https://heliosmedley.netlify.app/',
+    type: 'feature',
+    icon: Music,
+  },
+
+  {
     title: 'SkyHelios',
     description:
       'Show a Windows PC or an Android device on a Sky Glass TV over AirPlay, and work the TV with HomeKit.',
@@ -728,6 +746,7 @@ const shotCounts: Record<string, number> = {
   'Helios Energy Intelligence': 5,
   'Down, Down, Down': 2,
   'Helios Elements': 2,
+  'Helios: Medley': 5,
   'Helios REA (The Teardown Room)': 5,
   'Zany Arcade Company': 5,
   ZoomZac: 3,
@@ -770,6 +789,7 @@ const shotSlugs: Record<string, string> = {
   'Helios Energy Intelligence': 'helios-energy',
   'Down, Down, Down': 'down-down-down',
   'Helios Elements': 'helios-elements',
+  'Helios: Medley': 'helios-medley',
   'Helios REA (The Teardown Room)': 'helios-rea',
   'Zany Arcade Company': 'zany-arcade',
   ZoomZac: 'zoomzac',

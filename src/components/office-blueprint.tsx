@@ -49,6 +49,7 @@ const WINGS: Wing[] = [
       'Helix Space',
       'Guardians of Arcana',
       'Abyss',
+      'Helios: Medley',
     ],
   },
   {
@@ -127,8 +128,9 @@ function buildRooms(): Room[] {
     });
   });
 
-  // South wing: games, with an entrance lobby in the middle of the run.
-  const lobby = { x: 530, w: 140 };
+  // South wing: games, with an entrance lobby. The lobby leaves room for
+  // five rooms on its left and six on its right, all the same width.
+  const lobby = { x: 480, w: 148 };
   const south = WINGS[1].titles;
   // Five rooms on each side of the entrance keeps every south room the same
   // width as the games wing grows.
@@ -197,7 +199,7 @@ function buildRooms(): Room[] {
 }
 
 const ROOMS = buildRooms();
-const LOBBY = { x: 530, w: 140 };
+const LOBBY = { x: 480, w: 148 };
 const CORE = { x: 330, y: 300, w: 520, h: 400 };
 
 const FACILITIES = [
@@ -677,9 +679,16 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
             {ROOMS.map((room) => {
               const project = projectFor(room.title);
               const name = roomLabel(room.title);
-              const lines = wrapLabel(projectName(project?.title ?? room.title), room.w < 170 ? 18 : 26, 2);
+              // Game rooms are narrow, so long names are set a little smaller and wrap sooner.
+              const lines = wrapLabel(
+                projectName(project?.title ?? room.title),
+                room.w < 170 ? Math.floor((room.w - 14) / 6.2) : 26,
+                2
+              );
               const deskY = room.y + room.h - 26;
               const centreY = room.y + room.h / 2;
+              const labelSize = Math.min(13, Math.max(9.5, (room.w - 12) / (Math.max(1, name.length) * 0.6)));
+              const deskW = Math.max(18, Math.min(34, (room.w - 36) / 2));
 
               const isOpen = openTitle === room.title;
 
@@ -708,7 +717,7 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
                     y={centreY - (lines.length > 1 ? 8 : 2)}
                     textAnchor="middle"
                     fill="#e4f5ff"
-                    fontSize={13}
+                    fontSize={labelSize}
                     fontWeight={600}
                     letterSpacing={0.4}
                   >
@@ -729,9 +738,9 @@ export function OfficeBlueprint({ projects }: { projects: Project[] }) {
                   ))}
                   {room.h >= 150 ? (
                     <g stroke="#3b7f9f" strokeOpacity={0.65} fill="none">
-                      {[room.x + 18, room.x + room.w - 52].map((dx) => (
+                      {[room.x + 14, room.x + room.w - 14 - deskW].map((dx) => (
                         <g key={dx}>
-                          <rect x={dx} y={deskY - 12} width={34} height={12} />
+                          <rect x={dx} y={deskY - 12} width={deskW} height={12} />
                           <line x1={dx + 8} y1={deskY} x2={dx + 8} y2={deskY + 6} />
                           <line x1={dx + 26} y1={deskY} x2={dx + 26} y2={deskY + 6} />
                         </g>
